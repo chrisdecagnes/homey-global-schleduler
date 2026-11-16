@@ -1,0 +1,259 @@
+{
+  "id": "fr.cpistre.globalscheduler",
+  "version": "1.6.1",
+  "compatibility": ">=12.0.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Global Scheduler",
+    "fr": "Global Scheduler"
+  },
+  "description": {
+    "en": "Weekly schedules for sockets, lights, blinds and roller shutters",
+    "fr": "Programmes horaires pour prises, lumières, stores et volets"
+  },
+  "category": [
+    "tools"
+  ],
+  "brandColor": "#2E7D5B",
+  "permissions": [
+    "homey:manager:api"
+  ],
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Christophe Pistre"
+  },
+  "api": {
+    "getDevices": {
+      "method": "GET",
+      "path": "/devices"
+    },
+    "getStatus": {
+      "method": "GET",
+      "path": "/status"
+    },
+    "applyNow": {
+      "method": "POST",
+      "path": "/apply"
+    },
+    "testDevice": {
+      "method": "POST",
+      "path": "/test"
+    }
+  },
+  "flow": {
+    "triggers": [
+      {
+        "id": "plan_switched",
+        "title": {
+          "en": "A schedule controlled a device",
+          "fr": "Un programme a commandé un appareil"
+        },
+        "tokens": [
+          {
+            "name": "plan",
+            "type": "string",
+            "title": {
+              "en": "Schedule",
+              "fr": "Programme"
+            },
+            "example": {
+              "en": "Water heater",
+              "fr": "Chauffe-eau"
+            }
+          },
+          {
+            "name": "device",
+            "type": "string",
+            "title": {
+              "en": "Device",
+              "fr": "Appareil"
+            },
+            "example": {
+              "en": "Socket",
+              "fr": "Prise"
+            }
+          },
+          {
+            "name": "state",
+            "type": "boolean",
+            "title": {
+              "en": "On",
+              "fr": "Allumé"
+            },
+            "example": true
+          },
+          {
+            "name": "action",
+            "type": "string",
+            "title": {
+              "en": "Action",
+              "fr": "Action"
+            },
+            "example": {
+              "en": "ON 60 %",
+              "fr": "Ouverture 40 %"
+            }
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "plan_enabled",
+        "title": {
+          "en": "Schedule !{{is|is not}} enabled",
+          "fr": "Le programme !{{est|n'est pas}} actif"
+        },
+        "titleFormatted": {
+          "en": "Schedule [[plan]] !{{is|is not}} enabled",
+          "fr": "Le programme [[plan]] !{{est|n'est pas}} actif"
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "plan",
+            "title": {
+              "en": "Schedule",
+              "fr": "Programme"
+            },
+            "placeholder": {
+              "en": "Schedule",
+              "fr": "Programme"
+            }
+          }
+        ]
+      },
+      {
+        "id": "scheduler_paused",
+        "title": {
+          "en": "Scheduler !{{is|is not}} paused",
+          "fr": "Le planificateur !{{est|n'est pas}} en pause"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "id": "enable_plan",
+        "title": {
+          "en": "Enable a schedule",
+          "fr": "Activer un programme"
+        },
+        "titleFormatted": {
+          "en": "Enable schedule [[plan]]",
+          "fr": "Activer le programme [[plan]]"
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "plan",
+            "title": {
+              "en": "Schedule",
+              "fr": "Programme"
+            },
+            "placeholder": {
+              "en": "Schedule",
+              "fr": "Programme"
+            }
+          }
+        ]
+      },
+      {
+        "id": "disable_plan",
+        "title": {
+          "en": "Disable a schedule",
+          "fr": "Désactiver un programme"
+        },
+        "titleFormatted": {
+          "en": "Disable schedule [[plan]]",
+          "fr": "Désactiver le programme [[plan]]"
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "plan",
+            "title": {
+              "en": "Schedule",
+              "fr": "Programme"
+            },
+            "placeholder": {
+              "en": "Schedule",
+              "fr": "Programme"
+            }
+          }
+        ]
+      },
+      {
+        "id": "apply_plans",
+        "title": {
+          "en": "Re-apply all schedules now",
+          "fr": "Réappliquer tous les programmes maintenant"
+        }
+      },
+      {
+        "id": "pause_scheduler",
+        "title": {
+          "en": "Pause the scheduler (holidays)",
+          "fr": "Mettre le planificateur en pause (vacances)"
+        }
+      },
+      {
+        "id": "pause_scheduler_days",
+        "title": {
+          "en": "Pause the scheduler for a number of days",
+          "fr": "Mettre en pause pendant un nombre de jours"
+        },
+        "titleFormatted": {
+          "en": "Pause the scheduler for [[days]] days",
+          "fr": "Mettre en pause pendant [[days]] jours"
+        },
+        "args": [
+          {
+            "type": "number",
+            "name": "days",
+            "min": 1,
+            "max": 365,
+            "step": 1,
+            "placeholder": {
+              "en": "Days",
+              "fr": "Jours"
+            }
+          }
+        ]
+      },
+      {
+        "id": "resume_scheduler",
+        "title": {
+          "en": "Resume the scheduler",
+          "fr": "Reprendre le planificateur"
+        }
+      }
+    ]
+  },
+  "source": "https://github.com/chrisdecagnes/global-scheduler",
+  "bugs": {
+    "url": "https://github.com/chrisdecagnes/global-scheduler/issues"
+  },
+  "tags": {
+    "en": [
+      "scheduler",
+      "schedule",
+      "timer",
+      "blinds",
+      "water heater"
+    ],
+    "fr": [
+      "planificateur",
+      "programmation",
+      "minuterie",
+      "store",
+      "chauffe-eau"
+    ]
+  }
+}

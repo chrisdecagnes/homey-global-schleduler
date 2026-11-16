@@ -1,0 +1,5 @@
+{
+  "state": { "on": "allumés", "off": "éteints" },
+  "notification": { "switched": "Programme « __plan__ » : __state__" },
+  "error": { "plan_not_found": "Programme introuvable" }
+}

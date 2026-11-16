@@ -1,0 +1,5 @@
+{
+  "state": { "on": "on", "off": "off" },
+  "notification": { "switched": "Schedule \"__plan__\": __state__" },
+  "error": { "plan_not_found": "Schedule not found" }
+}

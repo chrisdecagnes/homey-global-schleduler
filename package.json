@@ -1,0 +1,36 @@
+{
+  "name": "fr.cpistre.globalscheduler",
+  "version": "1.6.1",
+  "description": "Programmes horaires jour/heure pour prises, lumières, stores et volets — app Homey Pro (SDK 3)",
+  "main": "app.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "homey",
+    "homey-app",
+    "scheduler",
+    "planning",
+    "domotique",
+    "chauffe-eau",
+    "store",
+    "volet"
+  ],
+  "author": "Christophe Pistre",
+  "license": "MIT",
+  "private": true,
+  "homepage": "https://github.com/chrisdecagnes/global-scheduler#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chrisdecagnes/global-scheduler.git"
+  },
+  "bugs": {
+    "url": "https://github.com/chrisdecagnes/global-scheduler/issues"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {
+    "homey-api": "^3.4.0"
+  }
+}

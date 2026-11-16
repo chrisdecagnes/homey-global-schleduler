@@ -1,0 +1,7 @@
+test/
+docs/
+.github/
+README.md
+CHANGELOG.md
+CONTRIBUTING.md
+*.zip
