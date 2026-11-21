@@ -40,6 +40,7 @@ class GlobalSchedulerApp extends Homey.App {
     this.homey.settings.on('set', key => {
       if (key === SETTING_PLANS) this.serial(() => this.onPlansChanged());
       if (key === SETTING_PAUSE) this.serial(() => this.onPauseChanged());
+      if ([SETTING_PLANS, SETTING_PAUSE, SETTING_HISTORY].includes(key)) this.notifyWidgets();
     });
 
     await this.serial(async () => {
@@ -104,6 +105,18 @@ class GlobalSchedulerApp extends Homey.App {
     if (!p.paused) return false;
     if (p.until && new Date(p.until).getTime() <= Date.now()) return false;
     return true;
+  }
+
+  /** Tell dashboard widgets to refresh (debounced). */
+  notifyWidgets() {
+    if (this.widgetTimer) this.homey.clearTimeout(this.widgetTimer);
+    this.widgetTimer = this.homey.setTimeout(() => {
+      try {
+        this.homey.api.realtime('gs-update', { t: Date.now() });
+      } catch (err) {
+        this.error('realtime', err);
+      }
+    }, 400);
   }
 
   addHistory(item) {
@@ -355,6 +368,44 @@ class GlobalSchedulerApp extends Homey.App {
       this.addHistory({ plan: '—', device: String(deviceId), on: actionIsOn(act), label, reason: 'test', ok: false, error: msg });
       return { ok: false, error: msg };
     }
+  }
+
+  // ---------------------------------------------------------------- dashboard widget API
+
+  /** Compact status for the dashboard widget. */
+  async widgetStatus() {
+    const st = await this.apiGetStatus();
+    const plans = this.getPlans();
+    return {
+      paused: st.paused,
+      pause: st.pause,
+      now: st.now,
+      plans: st.plans.map(s => {
+        const p = plans.find(x => x.id === s.id);
+        return {
+          ...s,
+          name: p.name,
+          kind: p.kind,
+          dim: p.kind !== 'blind' && p.periods.some(r => r.level),
+          season: p.season,
+        };
+      }),
+    };
+  }
+
+  async setPlanEnabled(planId, enabled) {
+    const plans = this.getPlans();
+    const plan = plans.find(p => p.id === planId);
+    if (!plan) throw new Error(this.homey.__('error.plan_not_found'));
+    plan.enabled = !!enabled;
+    this.savePlans(plans);
+    return { ok: true };
+  }
+
+  async setPause(paused, days = null) {
+    const until = paused && days ? new Date(Date.now() + Number(days) * 86400000).toISOString() : null;
+    this.homey.settings.set(SETTING_PAUSE, { paused: !!paused, until });
+    return { ok: true };
   }
 
   async apiGetStatus() {

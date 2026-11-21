@@ -1,5 +1,34 @@
 {
-  "state": { "on": "allumés", "off": "éteints" },
-  "notification": { "switched": "Programme « __plan__ » : __state__" },
-  "error": { "plan_not_found": "Programme introuvable" }
+  "state": {
+    "on": "allumés",
+    "off": "éteints"
+  },
+  "notification": {
+    "switched": "Programme « __plan__ » : __state__"
+  },
+  "error": {
+    "plan_not_found": "Programme introuvable"
+  },
+  "widget": {
+    "title": "Programmes",
+    "none": "Aucun programme. Créez-en un dans les réglages de l'app.",
+    "noneActive": "Aucun programme actif en ce moment.",
+    "disabled": "Désactivé",
+    "outOfSeason": "Hors période",
+    "next": "→ __label__ __day__ à __time__",
+    "paused": "En pause",
+    "pausedUntil": "En pause jusqu'au __date__",
+    "holiday": "Vacances",
+    "resume": "Reprendre",
+    "apply": "Réappliquer",
+    "applied": "Programmes réappliqués",
+    "error": "Erreur : __message__",
+    "d0": "lun.",
+    "d1": "mar.",
+    "d2": "mer.",
+    "d3": "jeu.",
+    "d4": "ven.",
+    "d5": "sam.",
+    "d6": "dim."
+  }
 }

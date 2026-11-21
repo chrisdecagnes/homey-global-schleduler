@@ -32,7 +32,8 @@ function makeHomey(settings) {
     flow: { getTriggerCard: card, getActionCard: card, getConditionCard: card },
     notifications: { async createNotification() {} },
     __: k => k,
-    setTimeout: () => 1, clearTimeout() {},
+    api: { events: [], realtime(e, d) { this.events.push(e); } },
+    setTimeout: (fn, ms) => { if (ms < 1000) fn(); return 1; }, clearTimeout() {},
   };
 }
 
@@ -50,6 +51,7 @@ async function makeApp(plans, pause) {
   };
   const app = new App();
   app.homey = makeHomey({ plans, pause });
+  app.homey.app = app;
   await app.onInit();
   return app;
 }
@@ -221,4 +223,24 @@ test('two plans for the same device: only the in-season one switches', async () 
   assert.deepStrictEqual(seen, ['0h0 false', '5h0 true', '23h0 false']);
   const st = await app.apiGetStatus();
   assert.deepStrictEqual(st.plans.map(p => p.id), ['ete', 'hiver']);
+});
+
+test('dashboard widget API: status, enable toggle, holiday, re-apply, realtime refresh', async () => {
+  const app = await makeApp([alwaysPlan('on'), { id: 'b', name: 'Store', kind: 'blind', enabled: true, devices: ['blind'],
+    season: { from: '06-01', to: '06-02' }, periods: [] }]);
+  const wapi = require('../widgets/programmes/api');
+  const st = await wapi.getStatus({ homey: app.homey });
+  assert.deepStrictEqual(st.plans.map(p => [p.name, p.kind, p.enabled, p.label]), [['Chauffe-eau', 'switch', true, 'ON'], ['Store', 'blind', true, '—']]);
+  assert.strictEqual(st.paused, false);
+  app.homey.api.events.length = 0;
+  await wapi.setEnabled({ homey: app.homey, params: { id: 'p1' }, body: { enabled: false } });
+  assert.strictEqual(app.getPlans()[0].enabled, false);
+  assert.ok(app.homey.api.events.includes('gs-update'));
+  await wapi.setPause({ homey: app.homey, body: { paused: true, days: 3 } });
+  assert.strictEqual(app.isPaused(), true);
+  assert.ok(new Date(app.getPause().until) > new Date());
+  await wapi.setPause({ homey: app.homey, body: { paused: false } });
+  assert.strictEqual(app.isPaused(), false);
+  assert.deepStrictEqual(await wapi.apply({ homey: app.homey }), { ok: true });
+  await assert.rejects(wapi.setEnabled({ homey: app.homey, params: { id: 'nope' }, body: { enabled: true } }));
 });

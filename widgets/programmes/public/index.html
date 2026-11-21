@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { --gs-green: #2E7D5B; }
+    body { margin: 0; }
+    .head { display: flex; align-items: center; gap: var(--homey-su-2); margin-bottom: var(--homey-su-2); }
+    .head .title { flex: 1; }
+    .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: var(--homey-font-size-small);
+      line-height: var(--homey-line-height-small); color: var(--homey-color-white); background: var(--homey-color-mono-400); white-space: nowrap; }
+    .pill.on { background: var(--gs-green); }
+    .pill.pause { background: var(--homey-color-orange-500); }
+    .list { display: flex; flex-direction: column; }
+    .item { display: flex; align-items: center; gap: var(--homey-su-3); padding: var(--homey-su-2) 0; }
+    .item + .item { border-top: var(--homey-line-light); }
+    .item.dim .txt { opacity: .5; }
+    .ico { flex: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; background: var(--homey-color-mono-050); }
+    .ico.on { background: var(--gs-green); }
+    .txt { flex: 1; min-width: 0; }
+    .txt .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .txt .sub { display: flex; gap: var(--homey-su-1); align-items: center; flex-wrap: wrap; }
+    .sw { flex: none; width: 44px; height: 26px; border-radius: 13px; background: var(--homey-color-mono-200); position: relative; cursor: pointer;
+      transition: background .15s; -webkit-tap-highlight-color: transparent; }
+    .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; }
+    .sw.on { background: var(--gs-green); }
+    .sw.on::after { left: 21px; }
+    .sw.busy { opacity: .5; pointer-events: none; }
+    .actions { display: flex; gap: var(--homey-su-2); margin-top: var(--homey-su-3); }
+    .btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--homey-su-1); padding: var(--homey-su-2);
+      border-radius: var(--homey-border-radius-default); background: var(--homey-color-mono-050); cursor: pointer; user-select: none;
+      -webkit-tap-highlight-color: transparent; }
+    .btn.active { background: var(--homey-color-orange-500); color: var(--homey-color-white); }
+    .btn.busy { opacity: .5; pointer-events: none; }
+    .msg { margin-top: var(--homey-su-2); }
+  </style>
+</head>
+<body class="homey-widget">
+  <div class="head">
+    <span class="homey-text-bold title" id="title"></span>
+    <span id="pausePill"></span>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="actions" id="actions" style="display:none">
+    <div class="btn homey-text-medium" id="holidayBtn" role="button"></div>
+    <div class="btn homey-text-medium" id="applyBtn" role="button"></div>
+  </div>
+  <div class="msg homey-text-small-light homey-text-align-center" id="msg"></div>
+
+<script>
+  let H = null;
+  let data = null;
+  let settings = {};
+  let readySent = false;
+
+  const $ = id => document.getElementById(id);
+  const t = (k, tok) => H.__(`widget.${k}`, tok);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function icon(p) {
+    if (p.kind === 'blind') return '🪟';
+    return p.dim ? '💡' : '🔌';
+  }
+
+  function subline(p) {
+    if (!p.enabled) return `<span class="homey-text-small-light">${esc(t('disabled'))}</span>`;
+    if (p.inSeason === false) return `<span class="pill">📅 ${esc(t('outOfSeason'))}</span>`;
+    let html = `<span class="pill ${p.on ? 'on' : ''}">${esc(p.label)}</span>`;
+    if (p.next) {
+      html += ` <span class="homey-text-small-light">${esc(t('next', { label: p.next.label, day: t(`d${p.next.day}`), time: p.next.time }))}</span>`;
+    }
+    return html;
+  }
+
+  function flash(text) {
+    $('msg').textContent = text;
+    clearTimeout(flash.timer);
+    flash.timer = setTimeout(() => { $('msg').textContent = ''; fit(); }, 3000);
+    fit();
+  }
+
+  function fit() {
+    const h = Math.ceil(document.body.scrollHeight);
+    if (!readySent) { H.ready({ height: h }); readySent = true; } else H.setHeight(h);
+  }
+
+  function render() {
+    $('title').textContent = t('title');
+    if (!data) return fit();
+
+    // Holiday / pause
+    const p = data.pause || {};
+    if (data.paused) {
+      const until = p.until ? new Date(p.until).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null;
+      $('pausePill').innerHTML = `<span class="pill pause">🏖️ ${esc(until ? t('pausedUntil', { date: until }) : t('paused'))}</span>`;
+    } else $('pausePill').innerHTML = '';
+
+    // Programmes
+    let plans = data.plans;
+    if (settings.filter === 'active') plans = plans.filter(x => x.enabled && x.inSeason !== false);
+    $('list').innerHTML = plans.length ? plans.map(x => `
+      <div class="item ${x.enabled && x.inSeason !== false ? '' : 'dim'}">
+        <div class="ico ${x.enabled && x.inSeason !== false && x.on ? 'on' : ''}">${icon(x)}</div>
+        <div class="txt">
+          <div class="homey-text-medium name">${esc(x.name)}</div>
+          <div class="sub">${subline(x)}</div>
+        </div>
+        <div class="sw ${x.enabled ? 'on' : ''}" data-id="${esc(x.id)}" role="switch" aria-checked="${x.enabled}"></div>
+      </div>`).join('')
+      : `<div class="homey-text-small-light">${esc(data.plans.length ? t('noneActive') : t('none'))}</div>`;
+
+    $('list').querySelectorAll('.sw').forEach(sw => {
+      sw.onclick = async () => {
+        H.hapticFeedback();
+        const plan = data.plans.find(x => x.id === sw.dataset.id);
+        sw.classList.toggle('on', !plan.enabled); // optimistic
+        sw.classList.add('busy');
+        try {
+          await H.api('POST', `/plans/${encodeURIComponent(plan.id)}/enabled`, { enabled: !plan.enabled });
+          await refresh();
+        } catch (err) {
+          flash(t('error', { message: err.message || err }));
+          await refresh();
+        }
+      };
+    });
+
+    // Actions
+    $('actions').style.display = settings.showActions === false ? 'none' : 'flex';
+    $('holidayBtn').classList.toggle('active', !!data.paused);
+    $('holidayBtn').textContent = data.paused ? `▶ ${t('resume')}` : `🏖️ ${t('holiday')}`;
+    $('applyBtn').textContent = `⟳ ${t('apply')}`;
+    fit();
+  }
+
+  async function refresh() {
+    try {
+      data = await H.api('GET', '/status');
+    } catch (err) {
+      flash(t('error', { message: err.message || err }));
+    }
+    render();
+  }
+
+  async function busy(btn, fn) {
+    H.hapticFeedback();
+    btn.classList.add('busy');
+    try { await fn(); } catch (err) { flash(t('error', { message: err.message || err })); }
+    btn.classList.remove('busy');
+  }
+
+  function onHomeyReady(Homey) {
+    H = Homey;
+    settings = Homey.getSettings() || {};
+    $('holidayBtn').onclick = () => busy($('holidayBtn'), async () => {
+      await H.api('POST', '/pause', { paused: !data.paused });
+      await refresh();
+    });
+    $('applyBtn').onclick = () => busy($('applyBtn'), async () => {
+      await H.api('POST', '/apply', {});
+      flash(t('applied'));
+      await refresh();
+    });
+    // The app emits "gs-update" whenever a schedule, the pause or a command changes
+    Homey.on('gs-update', () => refresh());
+    setInterval(refresh, 60000); // keep "next change" times fresh
+    refresh();
+  }
+</script>
+</body>
+</html>

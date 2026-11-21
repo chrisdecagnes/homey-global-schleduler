@@ -1,0 +1,61 @@
+{
+  "name": {
+    "en": "Schedules",
+    "fr": "Programmes"
+  },
+  "height": 220,
+  "settings": [
+    {
+      "id": "filter",
+      "type": "dropdown",
+      "title": {
+        "en": "Show",
+        "fr": "Afficher"
+      },
+      "value": "all",
+      "values": [
+        {
+          "id": "all",
+          "title": {
+            "en": "All schedules",
+            "fr": "Tous les programmes"
+          }
+        },
+        {
+          "id": "active",
+          "title": {
+            "en": "Only enabled and in-season schedules",
+            "fr": "Seulement les programmes actifs et en période"
+          }
+        }
+      ]
+    },
+    {
+      "id": "showActions",
+      "type": "checkbox",
+      "title": {
+        "en": "Show the holiday and re-apply buttons",
+        "fr": "Afficher les boutons vacances et réappliquer"
+      },
+      "value": true
+    }
+  ],
+  "api": {
+    "getStatus": {
+      "method": "GET",
+      "path": "/status"
+    },
+    "setEnabled": {
+      "method": "POST",
+      "path": "/plans/:id/enabled"
+    },
+    "setPause": {
+      "method": "POST",
+      "path": "/pause"
+    },
+    "apply": {
+      "method": "POST",
+      "path": "/apply"
+    }
+  }
+}

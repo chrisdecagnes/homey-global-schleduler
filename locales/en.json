@@ -1,5 +1,34 @@
 {
-  "state": { "on": "on", "off": "off" },
-  "notification": { "switched": "Schedule \"__plan__\": __state__" },
-  "error": { "plan_not_found": "Schedule not found" }
+  "state": {
+    "on": "on",
+    "off": "off"
+  },
+  "notification": {
+    "switched": "Schedule \"__plan__\": __state__"
+  },
+  "error": {
+    "plan_not_found": "Schedule not found"
+  },
+  "widget": {
+    "title": "Schedules",
+    "none": "No schedule yet. Create one in the app settings.",
+    "noneActive": "No active schedule right now.",
+    "disabled": "Disabled",
+    "outOfSeason": "Out of season",
+    "next": "→ __label__ __day__ at __time__",
+    "paused": "Paused",
+    "pausedUntil": "Paused until __date__",
+    "holiday": "Holiday",
+    "resume": "Resume",
+    "apply": "Re-apply",
+    "applied": "Schedules re-applied",
+    "error": "Error: __message__",
+    "d0": "Mon",
+    "d1": "Tue",
+    "d2": "Wed",
+    "d3": "Thu",
+    "d4": "Fri",
+    "d5": "Sat",
+    "d6": "Sun"
+  }
 }

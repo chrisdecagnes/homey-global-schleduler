@@ -2,6 +2,12 @@
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet utilise le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.7.0]
+### Ajouté
+- Widget « Programmes » pour les tableaux de bord Homey : état actuel et prochain changement de chaque programme, interrupteur Actif, boutons Vacances / Reprendre et Réappliquer, mise à jour en temps réel.
+### Modifié
+- Compatibilité Homey ≥ 12.3.0 (requise pour les widgets).
+
 ## [1.6.1]
 ### Ajouté
 - Zone de recherche (nom, pièce, type ; sans accents ni majuscules) en tête de la liste des appareils.

@@ -55,6 +55,16 @@ Seules les actions que l'appareil sait faire sont proposées. Une option « Inve
 - **Test et suivi :** des boutons permettent de tester l'appareil (Allumer / Éteindre ou Haut / Bas). Le journal des commandes affiche ✅ ou le message d'erreur renvoyé par Homey.
 - **Conflits :** un avertissement s'affiche si deux programmes actifs commandent le même appareil sur la même période.
 
+### Widget de tableau de bord
+
+<img src="docs/screenshots/widget.png" width="240" align="right" alt="Widget Programmes">
+
+Le widget **Programmes** s'ajoute à un tableau de bord Homey (Homey 12.3 ou plus récent). Il affiche chaque programme avec son état actuel (ON, OFF, Ouverture 40 %…) et son prochain changement, ainsi qu'un interrupteur pour l'activer ou le désactiver. Les boutons 🏖️ Vacances / Reprendre et ⟳ Réappliquer complètent le tout, et l'affichage se met à jour en temps réel.
+
+Ses réglages permettent d'afficher tous les programmes ou seulement ceux qui sont actifs, et de masquer les boutons. Le paramétrage des plages horaires se fait toujours dans la page de réglages de l'app : Homey ne permet pas encore d'ouvrir cette page depuis un widget.
+
+<br clear="right">
+
 ### Cartes Flow
 
 | Type | Carte |
@@ -116,6 +126,7 @@ homey app run     # exécute l'app sur votre Homey avec les logs en direct
 | `lib/schedule.js` | Calculs purs : heure locale, état prévu, prochain changement, saisons, migration des anciens formats |
 | `api.js` | API Web utilisée par la page de réglages |
 | `settings/index.html` | Interface de configuration (onglets, plages, frise, journal) |
+| `widgets/programmes/` | Widget de tableau de bord (page `public/index.html`, API `api.js`, aperçus) |
 | `app.json` | Manifeste Homey (permission `homey:manager:api` pour piloter les appareils des autres apps) |
 | `locales/` | Textes FR / EN |
 | `test/` | Tests `node:test` avec des simulations des modules `homey` et `homey-api` |

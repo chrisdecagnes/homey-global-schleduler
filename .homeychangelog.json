@@ -1,4 +1,8 @@
 {
+  "1.7.0": {
+    "en": "Dashboard widget: schedules with their state and next change, enable switch, holiday and re-apply buttons.",
+    "fr": "Widget de tableau de bord : programmes avec leur état et prochain changement, interrupteur d'activation, boutons vacances et réappliquer."
+  },
   "1.6.1": {
     "en": "Search field in the device list.",
     "fr": "Zone de recherche dans la liste des appareils."

@@ -1,6 +1,6 @@
 {
   "name": "fr.cpistre.globalscheduler",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "Programmes horaires jour/heure pour prises, lumières, stores et volets — app Homey Pro (SDK 3)",
   "main": "app.js",
   "scripts": {
