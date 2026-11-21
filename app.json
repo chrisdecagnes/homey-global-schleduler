@@ -258,6 +258,7 @@
   },
   "widgets": {
     "programmes": {
+      "id": "programmes",
       "name": {
         "en": "Schedules",
         "fr": "Programmes"
