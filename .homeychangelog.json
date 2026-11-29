@@ -1,4 +1,12 @@
 {
+  "1.9.0": {
+    "en": "Filter and sort schedules by device, duplicate a schedule, ON/OFF switch in the schedule editor (new schedules start OFF), spring and autumn seasons with dates set in Settings, device filter in the widget.",
+    "fr": "Filtre et tri des programmes par appareil, bouton dupliquer, interrupteur ON/OFF dans l'éditeur (nouveau programme désactivé par défaut), saisons printemps et automne avec dates réglables dans Réglages, filtre par appareil dans le widget."
+  },
+  "1.8.0": {
+    "en": "New settings layout (Overview, Schedules, Settings), presence modes and a per-schedule 'nobody home' option.",
+    "fr": "Nouvelle interface (Aperçu, Programmes, Réglages), modes de présence et option « personne à la maison » par programme."
+  },
   "1.7.0": {
     "en": "Dashboard widget: schedules with their state and next change, enable switch, holiday and re-apply buttons.",
     "fr": "Widget de tableau de bord : programmes avec leur état et prochain changement, interrupteur d'activation, boutons vacances et réappliquer."

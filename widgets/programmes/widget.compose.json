@@ -31,6 +31,23 @@
       ]
     },
     {
+      "id": "device",
+      "type": "autocomplete",
+      "title": {
+        "en": "Device shown (empty = all)",
+        "fr": "Appareil affiché (vide = tous)"
+      }
+    },
+    {
+      "id": "showDeviceFilter",
+      "type": "checkbox",
+      "title": {
+        "en": "Show the device filter menu in the widget",
+        "fr": "Afficher le menu de filtre par appareil dans le widget"
+      },
+      "value": true
+    },
+    {
       "id": "showActions",
       "type": "checkbox",
       "title": {

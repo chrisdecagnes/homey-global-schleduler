@@ -35,6 +35,12 @@
     .btn.active { background: var(--homey-color-orange-500); color: var(--homey-color-white); }
     .btn.busy { opacity: .5; pointer-events: none; }
     .msg { margin-top: var(--homey-su-2); }
+    .filter { display: flex; gap: var(--homey-su-1); align-items: center; margin-bottom: var(--homey-su-2); }
+    .filter select { flex: 1; min-width: 0; font: inherit; font-size: var(--homey-font-size-small); padding: 6px 8px; color: inherit;
+      border: var(--homey-line-light); border-radius: var(--homey-border-radius-default); background: var(--homey-color-mono-050); }
+    .filter select.on { background: var(--homey-color-orange-500); color: var(--homey-color-white); border-color: transparent; }
+    .filter .clear { flex: none; padding: 4px 8px; cursor: pointer; border-radius: var(--homey-border-radius-default);
+      background: var(--homey-color-mono-050); -webkit-tap-highlight-color: transparent; }
   </style>
 </head>
 <body class="homey-widget">
@@ -42,6 +48,7 @@
     <span class="homey-text-bold title" id="title"></span>
     <span id="pausePill"></span>
   </div>
+  <div class="filter" id="filter" style="display:none"></div>
   <div class="list" id="list"></div>
   <div class="actions" id="actions" style="display:none">
     <div class="btn homey-text-medium" id="holidayBtn" role="button"></div>
@@ -54,6 +61,7 @@
   let data = null;
   let settings = {};
   let readySent = false;
+  let devFilter = ''; // device id, '' = all devices
 
   const $ = id => document.getElementById(id);
   const t = (k, tok) => H.__(`widget.${k}`, tok);
@@ -67,6 +75,7 @@
   function subline(p) {
     if (!p.enabled) return `<span class="homey-text-small-light">${esc(t('disabled'))}</span>`;
     if (p.inSeason === false) return `<span class="pill">📅 ${esc(t('outOfSeason'))}</span>`;
+    if (p.awayNow) return `<span class="pill">🚶 ${esc(t('awaySuspended'))}</span>`;
     let html = `<span class="pill ${p.on ? 'on' : ''}">${esc(p.label)}</span>`;
     if (p.next) {
       html += ` <span class="homey-text-small-light">${esc(t('next', { label: p.next.label, day: t(`d${p.next.day}`), time: p.next.time }))}</span>`;
@@ -95,21 +104,41 @@
     if (data.paused) {
       const until = p.until ? new Date(p.until).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : null;
       $('pausePill').innerHTML = `<span class="pill pause">🏖️ ${esc(until ? t('pausedUntil', { date: until }) : t('paused'))}</span>`;
+    } else if (data.home === false) {
+      $('pausePill').innerHTML = `<span class="pill">🚶 ${esc(t('nobodyHome'))}</span>`;
     } else $('pausePill').innerHTML = '';
+
+    // Device filter (menu in the widget, default = device chosen in the widget settings)
+    const used = [];
+    data.plans.forEach(x => (x.devices || []).forEach(d => { if (!used.some(u => u.id === d.id)) used.push(d); }));
+    used.sort((a, b) => a.name.localeCompare(b.name));
+    if (devFilter && !used.some(d => d.id === devFilter)) devFilter = '';
+    const showMenu = settings.showDeviceFilter !== false && used.length > 1;
+    $('filter').style.display = showMenu ? 'flex' : 'none';
+    if (showMenu) {
+      const count = id => data.plans.filter(x => (x.devices || []).some(d => d.id === id)).length;
+      $('filter').innerHTML = `<select id="devSel" class="${devFilter ? 'on' : ''}">
+          <option value="">🔎 ${esc(t('allDevices'))} (${data.plans.length})</option>
+          ${used.map(d => `<option value="${esc(d.id)}" ${d.id === devFilter ? 'selected' : ''}>${esc(d.name)}${d.zone ? ` · ${esc(d.zone)}` : ''} (${count(d.id)})</option>`).join('')}
+        </select>${devFilter ? '<span class="clear" id="devClear" role="button">✕</span>' : ''}`;
+      $('devSel').onchange = () => { devFilter = $('devSel').value; render(); };
+      if ($('devClear')) $('devClear').onclick = () => { devFilter = ''; render(); };
+    }
 
     // Programmes
     let plans = data.plans;
+    if (devFilter) plans = plans.filter(x => (x.devices || []).some(d => d.id === devFilter));
     if (settings.filter === 'active') plans = plans.filter(x => x.enabled && x.inSeason !== false);
     $('list').innerHTML = plans.length ? plans.map(x => `
       <div class="item ${x.enabled && x.inSeason !== false ? '' : 'dim'}">
-        <div class="ico ${x.enabled && x.inSeason !== false && x.on ? 'on' : ''}">${icon(x)}</div>
+        <div class="ico ${x.enabled && x.inSeason !== false && !x.awayNow && x.on ? 'on' : ''}">${icon(x)}</div>
         <div class="txt">
           <div class="homey-text-medium name">${esc(x.name)}</div>
           <div class="sub">${subline(x)}</div>
         </div>
         <div class="sw ${x.enabled ? 'on' : ''}" data-id="${esc(x.id)}" role="switch" aria-checked="${x.enabled}"></div>
       </div>`).join('')
-      : `<div class="homey-text-small-light">${esc(data.plans.length ? t('noneActive') : t('none'))}</div>`;
+      : `<div class="homey-text-small-light">${esc(!data.plans.length ? t('none') : devFilter && settings.filter !== 'active' ? t('noneDevice') : t('noneActive'))}</div>`;
 
     $('list').querySelectorAll('.sw').forEach(sw => {
       sw.onclick = async () => {
@@ -154,6 +183,7 @@
   function onHomeyReady(Homey) {
     H = Homey;
     settings = Homey.getSettings() || {};
+    devFilter = settings.device && settings.device.id ? String(settings.device.id) : '';
     $('holidayBtn').onclick = () => busy($('holidayBtn'), async () => {
       await H.api('POST', '/pause', { paused: !data.paused });
       await refresh();

@@ -5,114 +5,337 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
   <style>
-    #gs { --green:#2E7D5B; --green-l:#e3f2ea; --red:#c0392b; --muted:#8a8a8a; --line:#e2e2e2; --bg:#f6f7f6; --orange:#e67e22;
-      font-family:-apple-system, Roboto, "Segoe UI", sans-serif; font-size:14px; color:#222; }
+    #gs {
+      --accent:#EA580C; --accent-l:#FFF1E8; --accent-d:#C2410C;
+      --ok:#2F855A; --ok-l:#E6F4EC; --red:#C0392B; --warn-bg:#FFF4E5; --warn:#8A4B00;
+      --ink:#1F2328; --muted:#6B7280; --line:#E5E7EB; --soft:#F3F4F6; --card:#fff;
+      --c-on:#F59E0B; --c-mid:#8BB84A; --c-low:#94A3B8; --c-tilt:#60A5FA;
+      font-family:-apple-system, Roboto, "Segoe UI", sans-serif; font-size:14px; color:var(--ink);
+    }
     #gs * { box-sizing:border-box; }
-    #gs .top { display:flex; align-items:center; gap:8px; }
-    #gs .top h1 { font-size:18px; margin:0; flex:1; }
-    #gs .sub { color:var(--muted); font-size:12px; margin:2px 0 10px; }
-    #gs .ibtn { display:inline-flex; align-items:center; justify-content:center; position:relative; width:40px; height:40px;
-      border-radius:10px; background:#eee; cursor:pointer; user-select:none; font-size:20px; line-height:1; }
-    #gs .ibtn.big { width:48px; height:48px; font-size:30px; }
-    #gs .ibtn.primary { background:var(--green); color:#fff; }
-    #gs .ibtn .dot { position:absolute; top:4px; right:4px; width:9px; height:9px; border-radius:50%; background:var(--orange); display:none; }
+    body { margin:0; background:#F7F7F8; }
+    #gs { padding:12px; max-width:640px; margin:0 auto; }
+
+    /* header + segmented control */
+    #gs .top { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+    #gs .top h1 { flex:1; font-size:20px; margin:0; }
+    #gs .seg { display:flex; background:var(--soft); border-radius:12px; padding:4px; gap:4px; margin-bottom:12px; }
+    #gs .seg div { flex:1; text-align:center; padding:9px 4px; border-radius:9px; font-weight:600; color:var(--muted); cursor:pointer; user-select:none; }
+    #gs .seg div.on { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,.12); }
+
+    /* generic */
+    #gs .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin:0 0 12px; }
+    #gs .label { font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--muted); text-transform:uppercase; margin:2px 0 8px; }
+    #gs .section { font-size:13px; font-weight:700; letter-spacing:.06em; color:var(--muted); text-transform:uppercase; margin:18px 2px 8px; }
+    #gs .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    #gs .grow { flex:1; min-width:0; }
+    #gs .muted { color:var(--muted); font-size:12.5px; }
+    #gs .err { color:var(--red); }
+    #gs .chip { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:20px; border:1px solid var(--line);
+      background:#fff; cursor:pointer; user-select:none; font-size:14px; white-space:nowrap; }
+    #gs .chip.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+    #gs .chip.sm { padding:5px 11px; font-size:13px; }
+    #gs .pill { display:inline-block; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600; background:var(--soft); color:var(--muted); white-space:nowrap; }
+    #gs .pill.on { background:var(--accent-l); color:var(--accent-d); }
+    #gs .pill.ok { background:var(--ok); color:#fff; }
+    #gs .pill.away { background:#E0E7FF; color:#3730A3; }
+    #gs .pill.pause { background:#FEF3C7; color:#92400E; }
+    #gs .bigbtn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:13px; border-radius:12px;
+      background:var(--accent); color:#fff; font-weight:700; font-size:15px; cursor:pointer; user-select:none; margin-top:12px; }
+    #gs .bigbtn:active { background:var(--accent-d); }
+    #gs .btn { display:inline-flex; align-items:center; gap:6px; padding:8px 13px; border-radius:20px; border:1px solid var(--line);
+      background:#fff; cursor:pointer; user-select:none; font-size:14px; }
+    #gs .btn.hot { background:var(--accent-l); border-color:#FED7AA; color:var(--accent-d); font-weight:600; }
+    #gs .ibtn { position:relative; display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px;
+      background:var(--soft); cursor:pointer; user-select:none; font-size:18px; }
+    #gs .ibtn.save { background:var(--accent); }
+    #gs .ibtn .dot { position:absolute; top:3px; right:3px; width:9px; height:9px; border-radius:50%; background:#FACC15; border:1.5px solid #fff; display:none; }
     #gs .ibtn.dirty .dot { display:block; }
-    #gs .tabbar { display:flex; align-items:center; gap:6px; border-bottom:2px solid var(--line); margin-bottom:12px; padding-bottom:4px; }
+    #gs .sw { flex:none; width:48px; height:28px; border-radius:14px; background:#D1D5DB; position:relative; cursor:pointer; transition:.15s; }
+    #gs .sw::after { content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:.15s; box-shadow:0 1px 2px rgba(0,0,0,.2); }
+    #gs .sw.on { background:var(--ok); } #gs .sw.on::after { left:23px; }
+    #gs .warn { background:var(--warn-bg); color:var(--warn); border-radius:10px; padding:9px 10px; font-size:13px; margin-top:10px; }
+    #gs input[type=text], #gs input[type=date] { font-size:15px; padding:7px 9px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+    #gs input[type=time] { font-size:17px; font-weight:600; padding:6px 8px; border:1px solid var(--line); border-radius:10px; background:var(--soft); }
+    #gs select { font-size:14px; padding:6px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+    #gs details > summary { cursor:pointer; font-weight:700; list-style:none; }
+    #gs details > summary::before { content:"▸ "; color:var(--muted); }
+    #gs details[open] > summary::before { content:"▾ "; }
+
+    /* programme cards (overview) */
+    #gs .pcard { position:relative; border-left:4px solid var(--line); cursor:pointer; }
+    #gs .pcard.live { border-left-color:var(--accent); }
+    #gs .pcard.dim .ptxt, #gs .pcard.dim .pval { opacity:.5; }
+    #gs .ico { flex:none; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:19px; background:var(--soft); }
+    #gs .ico.live { background:var(--accent); }
+    #gs .pname { font-weight:700; font-size:16px; }
+    #gs .pval { font-size:22px; font-weight:800; white-space:nowrap; }
+    #gs .daybar { position:relative; height:10px; border-radius:5px; background:var(--soft); margin-top:12px; overflow:hidden; }
+    #gs .daybar i { position:absolute; top:0; bottom:0; }
+    #gs .daybar b { position:absolute; top:-2px; bottom:-2px; width:2px; background:#E11D48; }
+    #gs .scale { display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted); margin-top:3px; }
+
+    /* programmes tab */
+    #gs .tabbar { display:flex; align-items:center; gap:6px; margin-bottom:12px; }
     #gs .tabs { flex:1; min-width:0; display:flex; gap:6px; overflow-x:auto; scroll-behavior:smooth; scrollbar-width:none; }
     #gs .tabs::-webkit-scrollbar { display:none; }
-    #gs .arrow { flex:none; width:34px; height:34px; font-size:16px; }
-    #gs .arrow.disabled { opacity:.25; pointer-events:none; }
-    #gs .arrow.hidden { display:none; }
-    #gs #addDevBtn { flex:none; width:auto; padding:0 12px; height:38px; font-size:14px; font-weight:600; background:var(--green-l); color:var(--green); white-space:nowrap; }
-    #gs #addDevBtn.active { background:var(--green); color:#fff; }
-    #gs .tab { flex:none; padding:8px 12px; border-radius:10px 10px 0 0; background:var(--bg); cursor:pointer; white-space:nowrap; user-select:none; }
-    #gs .tab.active { background:var(--green); color:#fff; }
-    #gs .tab .st { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; background:#bbb; vertical-align:middle; }
-    #gs .tab .st.on { background:#4cd964; }
-    #gs .tab.off { opacity:.55; }
-    #gs .tab.add { font-weight:700; }
-    #gs .card { border:1px solid var(--line); border-radius:12px; padding:10px; margin:10px 0; background:#fff; }
-    #gs .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-    #gs .grow { flex:1; }
-    #gs .name { font-size:16px; font-weight:600; }
-    #gs .muted { color:var(--muted); font-size:12px; }
-    #gs .pill { display:inline-block; padding:2px 9px; border-radius:10px; font-size:12px; color:#fff; background:#888; }
-    #gs .pill.on { background:var(--green); } #gs .pill.pause { background:var(--orange); }
-    #gs .chip { display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:34px; padding:0 6px; border-radius:17px;
-      border:1px solid var(--line); background:#fff; cursor:pointer; user-select:none; font-size:13px; }
-    #gs .chip.on { background:var(--green); border-color:var(--green); color:#fff; }
-    #gs .chip.wide { min-width:auto; padding:0 12px; }
-    #gs .period { border-left:4px solid var(--green); }
-    #gs .days { display:flex; gap:4px; flex-wrap:wrap; }
-    #gs input[type=time] { font-size:16px; padding:5px 6px; border:1px solid var(--line); border-radius:8px; }
-    #gs input[type=text] { font-size:15px; padding:6px; border:1px solid var(--line); border-radius:8px; }
-    #gs input.nameEdit { font-size:16px; font-weight:600; border:1px solid transparent; padding:3px 4px; margin-left:-5px; width:100%; background:transparent; }
+    #gs .tab { flex:none; padding:8px 13px; border-radius:20px; border:1px solid var(--line); background:#fff; cursor:pointer; white-space:nowrap; user-select:none; }
+    #gs .tab.active { background:var(--ink); border-color:var(--ink); color:#fff; }
+    #gs .tab.off { opacity:.5; }
+    #gs .tab .st { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; background:#CBD5E1; vertical-align:middle; }
+    #gs .tab .st.on { background:var(--c-on); }
+    #gs .arrow { flex:none; width:32px; height:34px; font-size:14px; }
+    #gs .arrow.disabled { opacity:.25; pointer-events:none; } #gs .arrow.hidden { display:none; }
+    #gs .addbtn { flex:none; padding:8px 12px; border-radius:20px; background:var(--accent-l); color:var(--accent-d); font-weight:700; cursor:pointer; white-space:nowrap; user-select:none; }
+    #gs .addbtn.on { background:var(--accent); color:#fff; }
+    #gs input.nameEdit { font-size:18px; font-weight:800; border:1px solid transparent; padding:2px 4px; margin-left:-5px; width:100%; background:transparent; }
     #gs input.nameEdit:hover, #gs input.nameEdit:focus { border-color:var(--line); background:#fff; }
-    #gs select { font-size:14px; padding:5px; border:1px solid var(--line); border-radius:8px; background:#fff; }
-    #gs .warn { background:#fff4e5; color:#8a4b00; border-radius:8px; padding:8px; font-size:13px; margin-top:8px; }
-    #gs .search { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:6px; margin:8px 0 4px; padding:6px 10px;
-      border:1px solid var(--line); border-radius:10px; background:#fff; }
-    #gs .search input { flex:1; min-width:0; border:0; outline:none; font-size:16px; padding:4px 0; background:transparent; }
+    #gs .period { border-left:4px solid var(--c-on); }
+    #gs .period .ibtn { width:34px; height:34px; font-size:16px; }
+    #gs .day { width:28px; height:28px; border-radius:50%; border:1px solid var(--line); background:#fff; display:inline-flex; align-items:center;
+      justify-content:center; font-size:12px; font-weight:700; cursor:pointer; user-select:none; }
+    #gs .day.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+    #gs .stepper { display:flex; align-items:center; gap:10px; margin-top:10px; }
+    #gs .stepper .sbtn { width:42px; height:34px; border-radius:10px; border:1px solid var(--line); background:#fff; font-size:20px; display:flex;
+      align-items:center; justify-content:center; cursor:pointer; user-select:none; }
+    #gs .stepper .val { min-width:120px; text-align:center; font-size:20px; font-weight:800; }
+    #gs .addline { border:2px dashed #FDBA74; color:var(--accent-d); text-align:center; padding:12px; border-radius:14px; cursor:pointer; font-weight:700; margin-bottom:12px; }
+    #gs svg text { font-family:inherit; }
+    #gs .search { display:flex; align-items:center; gap:6px; margin:10px 0 6px; padding:6px 10px; border:1px solid var(--line); border-radius:12px; background:#fff; position:sticky; top:0; z-index:2; }
+    #gs .search input { flex:1; min-width:0; border:0 !important; outline:none; font-size:16px; padding:4px 0 !important; }
     #gs .search .clear { cursor:pointer; color:var(--muted); padding:2px 6px; }
-    #gs .badge { font-size:11px; background:var(--green-l); color:var(--green); border-radius:8px; padding:1px 6px; margin-left:4px; }
-    #gs .switch { display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
-    #gs .switch .knob { width:40px; height:24px; border-radius:12px; background:#ccc; position:relative; transition:.15s; }
-    #gs .switch .knob::after { content:""; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#fff; transition:.15s; }
-    #gs .switch.on .knob { background:var(--green); } #gs .switch.on .knob::after { left:18px; }
-    #gs .btn { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; border-radius:8px; background:#eee; cursor:pointer; user-select:none; }
-    #gs .btn.danger { background:#fbe9e7; color:var(--red); }
-    #gs .btn.ok { background:var(--green-l); color:var(--green); }
-    #gs .add { border:2px dashed var(--line); text-align:center; padding:10px; border-radius:12px; cursor:pointer; color:var(--green); font-weight:600; }
-    #gs svg text { font-size:50px; fill:#777; font-family:inherit; }
-    #gs .devlist .dev { padding:10px; border-bottom:1px solid var(--line); cursor:pointer; }
-    #gs .devlist .dev:hover { background:var(--bg); }
-    #gs table { width:100%; border-collapse:collapse; font-size:12px; }
-    #gs td { padding:3px 4px; border-bottom:1px solid #f0f0f0; }
-    #gs .err { color:var(--red); }
-    #gs details summary { cursor:pointer; font-weight:600; padding:4px 0; }
-    #toast { position:fixed; bottom:12px; left:12px; right:12px; background:#333; color:#fff; padding:12px; border-radius:10px; display:none; text-align:center; z-index:9; }
+    #gs .dev { padding:11px 6px; border-bottom:1px solid var(--line); cursor:pointer; }
+    #gs .dev:hover { background:var(--soft); }
+    #gs .badge { font-size:11px; background:var(--accent-l); color:var(--accent-d); border-radius:8px; padding:1px 7px; margin-left:4px; }
+    #gs table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    #gs td { padding:5px 4px; border-bottom:1px solid #F1F1F1; vertical-align:top; }
+    #gs .filterbar { display:flex; gap:8px; align-items:center; margin:0 0 12px; }
+    #gs .filterbar select { flex:1; min-width:0; font-size:14px; padding:8px; border-radius:12px; }
+    #gs .filterbar select.on { border-color:var(--accent); background:var(--accent-l); color:var(--accent-d); font-weight:600; }
+    #gs .filterbar .clear { flex:none; cursor:pointer; color:var(--muted); padding:6px 8px; border-radius:10px; background:var(--soft); }
+    #toast { position:fixed; bottom:12px; left:12px; right:12px; background:#111827; color:#fff; padding:12px; border-radius:12px; display:none; text-align:center; z-index:9; }
   </style>
 </head>
 <body>
 <div id="gs">
   <div class="top">
     <h1>Global Scheduler</h1>
-    <div class="ibtn primary" id="saveBtn" title="Enregistrer" role="button">💾<span class="dot"></span></div>
-    <div class="ibtn big" id="applyBtn" title="Réappliquer maintenant" role="button">⟳</div>
+    <div class="ibtn save" id="saveBtn" data-i18n-title="Enregistrer" role="button">💾<span class="dot"></span></div>
   </div>
-  <div class="sub" id="clock">Chargement…</div>
-  <div class="card" id="globalErr" style="display:none"></div>
-
-  <div class="tabbar">
-    <div class="ibtn arrow" id="tabLeft" title="Onglets précédents" role="button">◀</div>
-    <div class="tabs" id="tabs"></div>
-    <div class="ibtn arrow" id="tabRight" title="Onglets suivants" role="button">▶</div>
-    <div class="ibtn" id="addDevBtn" title="Ajouter un appareil" role="button">＋ Appareil</div>
+  <div class="seg" id="seg">
+    <div data-view="overview" data-i18n="Aperçu"></div>
+    <div data-view="programmes" data-i18n="Programmes"></div>
+    <div data-view="settings" data-i18n="Réglages"></div>
   </div>
-  <div id="content"></div>
-
-  <details class="card" id="pauseBox">
-    <summary>🏖️ Mode vacances / pause <span id="pauseState"></span></summary>
-    <div class="row" style="margin-top:8px">
-      <span class="switch" id="pausedSw"><span class="knob"></span> En pause</span>
-      <span>jusqu'au</span> <input type="date" id="pauseUntil">
-      <span class="btn ok" id="pauseSave">Appliquer</span>
-    </div>
-    <div class="muted" style="margin-top:6px">Pendant la pause, aucun appareil n'est commuté. À la reprise, chaque appareil retrouve l'état prévu.</div>
-  </details>
-
-  <details class="card" id="histBox">
-    <summary>📋 Journal des commandes</summary>
-    <div id="history"></div>
-  </details>
+  <div class="warn" id="globalErr" style="display:none;margin:0 0 12px"></div>
+  <div id="view"></div>
 </div>
 <div id="toast"></div>
 
 <script>
-  const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-  const DAY_NAMES = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+  // ------------------------------------------------------------------ language (French or English, from the Homey language)
+  // tr('French text {var}', { var }) returns the English text from EN when the user's language is not French.
+  const EN = {
+    "variateur": "dimmer",
+    "Haut": "Up",
+    "Bas": "Down",
+    "Ouverture 0 % (fermé)": "Open 0 % (closed)",
+    "Ouverture {v} %": "Open {v} %",
+    "Lames {v} %": "Slats {v} %",
+    "L {v} %": "S {v} %",
+    "du {a} au {b}": "from {a} to {b}",
+    "Ce programme s'applique toute l'année.": "This schedule applies all year round.",
+    "Ce programme ne s'applique qu'{when} : {dates} (chaque année). Dates réglables dans Réglages › Saisons.": "This schedule only applies {when}: {dates} (every year). Dates can be changed in Settings › Seasons.",
+    "Ce programme ne s'applique que {dates} (chaque année).": "This schedule only applies {dates} (every year).",
+    "Désactivé": "Disabled",
+    "Enregistrez pour mettre à jour": "Save to update",
+    "Hors période · s'applique {when}": "Out of season · applies {when}",
+    "🚶 Personne à la maison · programme suspendu": "🚶 Nobody home · schedule suspended",
+    "🏖️ Vacances · programme en pause": "🏖️ Holiday · schedule paused",
+    "jusqu'à {time}": "until {time}",
+    "Filtrer par appareil": "Filter by device",
+    "Tous les appareils": "All devices",
+    "Trier les programmes": "Sort schedules",
+    "Retirer le filtre": "Clear filter",
+    "Automatique": "Automatic",
+    "Présent": "Home",
+    "Absent": "Away",
+    "Vacances": "Holiday",
+    "Vacances jusqu'au {date}": "Holiday until {date}",
+    "Quelqu'un est à la maison": "Somebody is home",
+    "Personne à la maison": "Nobody home",
+    "Mode": "Mode",
+    "Prochain changement {when}": "Next change {when}",
+    "Appliquer maintenant": "Apply now",
+    "Programmes": "Schedules",
+    "Activer / désactiver": "Enable / disable",
+    "Aucun programme pour cet appareil.": "No schedule for this device.",
+    "Aucun programme pour l'instant.": "No schedule yet.",
+    "Ajouter un appareil": "Add a device",
+    "Enregistrez d'abord vos modifications (💾).": "Save your changes first (💾).",
+    "Programmes appliqués ✔": "Schedules applied ✔",
+    "Précédents": "Previous",
+    "Suivants": "Next",
+    "Appareil": "Device",
+    "Choisissez l'appareil à programmer": "Choose the device to schedule",
+    "Rechercher : nom, pièce, type (store, volet…)": "Search: name, room, type (blind, shutter…)",
+    "Effacer": "Clear",
+    "Un appareil peut avoir plusieurs programmes (ex. été / hiver).": "A device can have several schedules (e.g. summer / winter).",
+    "Sans pièce": "No room",
+    "Aucun appareil ne correspond à « {q} ».": "No device matches “{q}”.",
+    "Aucun appareil compatible trouvé.": "No compatible device found.",
+    "Nouveau programme pour « {name} »": "New schedule for “{name}”",
+    "Cet appareil a déjà : {list}. Donnez un nom différent (ex. « {name} été ») et réglez sa période de validité pour qu'ils ne se contredisent pas.": "This device already has: {list}. Give it a different name (e.g. “{name} summer”) and set its period of validity so that they do not conflict.",
+    "Nom": "Name",
+    "Le programme est créé <b>désactivé</b> : réglez ses plages, puis activez-le avec l'interrupteur.": "The schedule is created <b>disabled</b>: set its time slots, then enable it with the switch.",
+    "Annuler": "Cancel",
+    "Créer": "Create",
+    "Donnez un nom au programme.": "Give the schedule a name.",
+    "Le nom « {name} » est déjà utilisé.": "The name “{name}” is already used.",
+    "0 % (fermé)": "0 % (closed)",
+    "100 % (ouvert)": "100 % (open)",
+    "À {time}": "At {time}",
+    "Intensité": "Intensity",
+    "Normale": "Normal",
+    "Réglée en %": "Set in %",
+    "Nom du programme (cliquer pour modifier)": "Schedule name (click to edit)",
+    "appareil introuvable": "device not found",
+    "{n} appareils": "{n} devices",
+    "Enregistrer": "Save",
+    "Dupliquer ce programme": "Duplicate this schedule",
+    "Supprimer ce programme": "Delete this schedule",
+    "Activer / désactiver ce programme": "Enable / disable this schedule",
+    "Maintenant : {label}": "Now: {label}",
+    "prochain changement {day} {time} → {label}": "next change {day} {time} → {label}",
+    "Tester :": "Test:",
+    "Allumer": "Turn on",
+    "Éteindre": "Turn off",
+    "Revenir au programme": "Back to schedule",
+    "Désactiver ce programme quand personne n'est à la maison. Il reprend dès que quelqu'un rentre.": "Suspend this schedule when nobody is home. It resumes as soon as somebody comes back.",
+    "En partant :": "When leaving:",
+    "Période de validité": "Period of validity",
+    "Toute l'année": "All year",
+    "Dates…": "Dates…",
+    "Du": "From",
+    "au": "to",
+    "Dupliquer la plage": "Duplicate time slot",
+    "Supprimer la plage": "Delete time slot",
+    "De": "From",
+    "à": "to",
+    "Ajouter une plage horaire": "Add a time slot",
+    "Options": "Options",
+    "Rattraper l'état prévu au redémarrage de Homey": "Restore the scheduled state when Homey restarts",
+    "Notification Timeline à chaque commutation": "Timeline notification on every switch",
+    "Inverser le sens de l'ouverture (si votre store se ferme quand vous demandez 100 %)": "Reverse the opening direction (if your blind closes when you ask for 100 %)",
+    "{base} (copie)": "{base} (copy)",
+    "{base} (copie {n})": "{base} (copy {n})",
+    "Copie créée (désactivée) : renommez-la, réglez-la puis enregistrez 💾": "Copy created (disabled): rename it, adjust it, then save 💾",
+    "Programme réappliqué ✔": "Schedule re-applied ✔",
+    "Supprimer « {name} » du planificateur ? L'appareil ne sera plus programmé.": "Delete “{name}” from the scheduler? The device will no longer be scheduled.",
+    "Présence": "Presence",
+    "En mode <b>Automatique</b>, Global Scheduler considère que la maison est vide quand tous les utilisateurs Homey sont absents (localisation de leur téléphone). Les modes <b>Présent</b> et <b>Absent</b> forcent l'état, par exemple depuis un Flow (carte « Choisir le mode de présence »).": "In <b>Automatic</b> mode, Global Scheduler considers the house empty when every Homey user is away (location of their phone). The <b>Home</b> and <b>Away</b> modes force the state, for example from a Flow (card “Set the presence mode”).",
+    "Utilisateurs Homey": "Homey users",
+    "Aucun utilisateur avec la présence activée : la maison est considérée comme occupée en mode Automatique.": "No user with presence enabled: the house is considered occupied in Automatic mode.",
+    "Chaque programme a son propre réglage « Personne à la maison » dans l'onglet Programmes.": "Each schedule has its own “Nobody home” setting in the Schedules tab.",
+    "Saisons": "Seasons",
+    "Dates utilisées par les boutons Printemps, Été, Automne et Hiver de la période de validité. Modifier une saison met à jour tous les programmes qui l'utilisent (les programmes réglés sur « Dates… » ne changent pas).": "Dates used by the Spring, Summer, Autumn and Winter buttons of the period of validity. Changing a season updates every schedule that uses it (schedules set to “Dates…” do not change).",
+    "Valeurs par défaut": "Default values",
+    "Enregistrer les saisons": "Save seasons",
+    "non enregistré": "not saved",
+    "Aucun appareil n'est commandé. Au retour, chaque appareil retrouve l'état prévu.": "No device is controlled. When you come back, every device returns to its scheduled state.",
+    "Jusqu'au": "Until",
+    "Appliquer": "Apply",
+    "Journal des commandes": "Command log",
+    "Aucune commande pour l'instant.": "No command yet.",
+    "Informations": "Information",
+    "Heure de Homey : {when}": "Homey time: {when}",
+    "Dernière vérification : {time}": "Last check: {time}",
+    " et ": " and ",
+    "C'est possible, mais vérifiez que c'est voulu.": "This is allowed, but check that it is intended.",
+    "Valeurs par défaut affichées : cliquez sur « Enregistrer les saisons » pour les garder.": "Default values shown: click “Save seasons” to keep them.",
+    "Enregistrez d'abord vos modifications de programmes (💾).": "Save your schedule changes first (💾).",
+    "Saisons enregistrées ✔": "Seasons saved ✔",
+    "Erreur : {msg}": "Error: {msg}",
+    "Chaque programme doit avoir un nom.": "Every schedule needs a name.",
+    "Deux programmes s'appellent « {name} » : changez l'un des noms.": "Two schedules are called “{name}”: change one of the names.",
+    "« {name} » : une plage n'a aucun jour sélectionné.": "“{name}”: a time slot has no day selected.",
+    "Enregistré et appliqué ✔": "Saved and applied ✔",
+    "Erreur de chargement : {msg}": "Loading error: {msg}",
+    "Mode vacances activé": "Holiday mode on",
+    "Mode vacances arrêté": "Holiday mode off",
+    "{n} programme": "{n} schedule",
+    "{n} programmes": "{n} schedules",
+    "{n} jour de l'année n'est dans aucune saison": "{n} day of the year is in no season",
+    "{n} jours de l'année ne sont dans aucune saison": "{n} days of the year are in no season",
+    "{n} jour est dans deux saisons à la fois": "{n} day is in two seasons at once",
+    "{n} jours sont dans deux saisons à la fois": "{n} days are in two seasons at once",
+    "Aperçu": "Overview",
+    "Réglages": "Settings",
+    "Ordre de création": "Creation order",
+    "Nom (A → Z)": "Name (A → Z)",
+    "Actifs d'abord": "Active first",
+    "Rien": "Nothing",
+    "⬆ Haut": "⬆ Up",
+    "⬇ Bas": "⬇ Down",
+    "☀️ Intensité %": "☀️ Opening %",
+    "Lames %": "Slats %",
+    "volet roulant": "roller shutter",
+    "store": "blind",
+    "store banne": "awning",
+    "rideau": "curtain",
+    "volet / store": "shutter / blind",
+    "démarrage": "start-up",
+    "programme": "schedule",
+    "absence": "nobody home",
+    "manuel": "manual",
+    "test": "test",
+    "Ne rien faire": "Do nothing",
+    "⭘ Éteindre": "⭘ Turn off",
+    "Mode automatique : présence détectée par Homey": "Automatic mode: presence detected by Homey",
+    "Mode Présent": "Home mode",
+    "Mode Absent": "Away mode",
+    "Lun–Ven": "Mon–Fri",
+    "Week-end": "Weekend",
+    "Tous les jours": "Every day",
+    "Printemps": "Spring",
+    "Été": "Summer",
+    "Automne": "Autumn",
+    "Hiver": "Winter",
+    "au printemps": "in spring",
+    "en été": "in summer",
+    "en automne": "in autumn",
+    "en hiver": "in winter",
+    "{list} commandent aussi cet appareil sur la même période : les programmes risquent de se contredire. Réglez des périodes de validité différentes ou désactivez-en un.": "{list} also control this device during the same period: the schedules may conflict. Set different periods of validity or disable one of them.",
+    "{list} commande aussi cet appareil sur la même période : les programmes risquent de se contredire. Réglez des périodes de validité différentes ou désactivez-en un.": "{list} also controls this device during the same period: the schedules may conflict. Set different periods of validity or disable one of them.",
+    "à la maison": "home",
+    "jusqu'au lendemain": "until the next day",
+    "« {name} » activé ✔": "“{name}” enabled ✔",
+    "« {name} » désactivé": "“{name}” disabled",
+    "absent": "away",
+  };
+  let LANG = 'fr', LOCALE = 'fr-FR';
+  const tr = (s, v = {}) => (LANG === 'en' && EN[s] !== undefined ? EN[s] : s).replace(/\{(\w+)\}/g, (m, k) => (v[k] !== undefined ? v[k] : m));
+  const plural = (n, one, many) => tr(n > 1 ? many : one, { n });
+  let DAYS, DAY_NAMES, DAY_SHORT, MONTHS;
+  function setLang(lang) {
+    LANG = lang === 'fr' ? 'fr' : 'en';
+    LOCALE = LANG === 'fr' ? 'fr-FR' : 'en-GB';
+    document.documentElement.lang = LANG;
+    DAYS = LANG === 'fr' ? ['L', 'M', 'M', 'J', 'V', 'S', 'D'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    DAY_NAMES = LANG === 'fr' ? ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
+      : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    DAY_SHORT = LANG === 'fr' ? ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    MONTHS = LANG === 'fr' ? ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
+      : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = tr(el.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = tr(el.dataset.i18nTitle); });
+  }
+  setLang('fr');
   const WEEK = 10080;
-  let H = null, plans = [], devices = [], status = null, dirty = false, active = null; // active = plan id or '__add'
+  let H = null, plans = [], devices = [], status = null, dirty = false;
+  let view = 'overview', active = null; // active = plan id or '__add'
+  let devFilter = '', sortMode = 'order'; // filter / sort of the programme list (overview + programmes tabs)
+  try { devFilter = localStorage.getItem('gs.devFilter') || ''; sortMode = localStorage.getItem('gs.sortMode') || 'order'; } catch (e) { /* no storage */ }
 
   const $ = id => document.getElementById(id);
   const uid = p => p + '_' + Math.random().toString(36).slice(2, 10);
@@ -121,28 +344,40 @@
   const toMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? ((+m[1]) * 60 + (+m[2])) % 1440 : null; };
   const devById = id => devices.find(d => d.id === id);
   const plan = () => plans.find(p => p.id === active);
+  const stOf = p => status && status.plans.find(s => s.id === p.id);
 
-  // Homey's own confirm dialog (window.confirm is not always available in the Homey app)
-  function askConfirm(msg, onYes) {
+  function askConfirm(msg, onYes) { // Homey's own dialog (window.confirm is not always available)
     if (H && typeof H.confirm === 'function') H.confirm(msg, 'warning', (err, yes) => { if (!err && yes) onYes(); });
     else if (!window.confirm || window.confirm(msg)) onYes();
   }
-
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => { t.style.display = 'none'; }, 2800); }
   function setDirty(v) { dirty = v; document.querySelectorAll('#saveBtn, [data-act="savePeriod"], [data-act="savePlan"]').forEach(b => b.classList.toggle('dirty', v)); }
 
+  // ------------------------------------------------------------------ device helpers
   const capsOf = p => { const d = devById(p.devices[0]); return (d && d.caps) || { onoff: true }; };
   const isBlind = p => p.kind === 'blind';
-  const BLIND_LABEL = { none: 'Rien', up: '⬆ Haut', down: '⬇ Bas', position: '☀️ Intensité réglée en %', tilt: 'Lames %' };
+  const devIcon = d => (d && d.caps && d.caps.blind ? '🪟' : d && d.caps && d.caps.dim ? '💡' : '🔌');
+  const COVER = { windowcoverings: 'volet roulant', blinds: 'store', sunshade: 'store banne', curtain: 'rideau' };
+  const devType = d => (d.caps && d.caps.blind ? tr(COVER[d.caps.cover] || 'volet / store') : d.caps && d.caps.dim ? tr('variateur') : 'ON/OFF');
+  const planIcon = p => devIcon(devById(p.devices[0]) || { caps: { blind: isBlind(p) } });
+  const plansOfDevice = id => plans.filter(p => p.devices.includes(id));
+  const newPeriod = (blind, start, end) => ({ id: uid('r'), days: [0, 1, 2, 3, 4, 5, 6], start, end, level: null,
+    startAction: { type: 'up', value: null }, endAction: { type: blind ? 'down' : 'none', value: null } });
+  const defaultAway = blind => ({ enabled: false, action: blind ? 'none' : 'off' });
 
   function actionLabel(a) {
     if (!a) return '—';
-    if (a.blind) return { up: 'Haut', down: 'Bas', position: a.value === 0 ? 'Ouverture 0 % (fermé)' : `Ouverture ${a.value} %`, tilt: `Lames ${a.value} %` }[a.blind];
+    if (a.blind) return { up: tr('Haut'), down: tr('Bas'), position: a.value === 0 ? tr('Ouverture 0 % (fermé)') : tr('Ouverture {v} %', { v: a.value }), tilt: tr('Lames {v} %', { v: a.value }) }[a.blind];
     return a.on ? (a.level ? `ON ${a.level} %` : 'ON') : 'OFF';
   }
+  // Short value shown in big on cards and inside timeline segments
+  function shortLabel(a) {
+    if (!a) return '';
+    if (a.blind) return { up: tr('Haut'), down: tr('Bas'), position: `${a.value} %`, tilt: tr('L {v} %', { v: a.value }) }[a.blind];
+    return a.on ? (a.level ? `${a.level} %` : 'ON') : '';
+  }
 
-  // Same logic as lib/schedule.js: one value per minute of the week.
-  // Switch: { on, level } or null (= OFF). Blind: last action executed, or null when nothing is programmed.
+  // Same logic as lib/schedule.js: desired action for each minute of the week
   function weekStates(p) {
     const arr = new Array(WEEK).fill(null);
     if (!isBlind(p)) {
@@ -150,7 +385,8 @@
         const s = toMin(r.start), e = toMin(r.end);
         if (s === null || e === null) continue;
         const len = e > s ? e - s : e - s + 1440;
-        for (const d of r.days) for (let i = 0; i < len; i++) arr[(d * 1440 + s + i) % WEEK] = { on: true, level: r.level || null };
+        const a = { on: true, level: r.level || null };
+        for (const d of r.days) for (let i = 0; i < len; i++) arr[(d * 1440 + s + i) % WEEK] = a;
       }
       return arr;
     }
@@ -173,149 +409,78 @@
     }
     return arr;
   }
-
-  // Colour + opacity of one minute on the timeline
-  function paint(a) {
+  function colorOf(a) { // null = no segment
     if (!a) return null;
     if (a.blind) {
-      if (a.blind === 'up') return '#2E7D5B|1';
-      if (a.blind === 'down') return '#555|1';
-      if (a.blind === 'position') return a.value === 0 ? '#555|1' : `#2E7D5B|${Math.max(0.15, a.value / 100).toFixed(2)}`;
-      return `#2980b9|${Math.max(0.2, a.value / 100).toFixed(2)}`; // tilt
+      if (a.blind === 'up' || (a.blind === 'position' && a.value === 100)) return 'var(--c-on)';
+      if (a.blind === 'down' || (a.blind === 'position' && a.value === 0)) return 'var(--c-low)';
+      return a.blind === 'tilt' ? 'var(--c-tilt)' : 'var(--c-mid)';
     }
     if (!a.on) return null;
-    return `#2E7D5B|${a.level ? Math.max(0.2, a.level / 100).toFixed(2) : 1}`;
+    return a.level && a.level < 100 ? 'var(--c-mid)' : 'var(--c-on)';
   }
-
-  function timelineSVG(p) {
-    const arr = weekStates(p), rowH = 90, left = 150, W = 1440 + left + 20;
-    let out = `<svg viewBox="0 0 ${W} ${7 * rowH + 60}" width="100%" xmlns="http://www.w3.org/2000/svg">`;
-    for (let d = 0; d < 7; d++) {
-      const y = d * rowH;
-      out += `<text x="0" y="${y + 60}">${DAY_NAMES[d].slice(0, 3)}</text>`;
-      out += `<rect x="${left}" y="${y + 12}" width="1440" height="${rowH - 24}" rx="10" fill="#eee"/>`;
-      let start = 0, cur = paint(arr[d * 1440]);
-      for (let m = 1; m <= 1440; m++) {
-        const v = m < 1440 ? paint(arr[d * 1440 + m]) : '__end';
-        if (v !== cur) {
-          if (cur) { const [c, o] = cur.split('|'); out += `<rect x="${left + start}" y="${y + 12}" width="${m - start}" height="${rowH - 24}" fill="${c}" fill-opacity="${o}"/>`; }
-          start = m; cur = v;
-        }
+  // Segments of one day: [{start, end, a}]
+  function daySegments(arr, d) {
+    const out = [];
+    let start = 0, cur = arr[d * 1440];
+    for (let m = 1; m <= 1440; m++) {
+      const v = m < 1440 ? arr[d * 1440 + m] : undefined;
+      if (v !== cur && !(v && cur && actionLabel(v) === actionLabel(cur))) {
+        if (colorOf(cur)) out.push({ start, end: m, a: cur });
+        start = m; cur = v;
       }
     }
-    for (let h = 0; h <= 24; h += 6) out += `<text x="${left + h * 60 - (h ? 40 : 0)}" y="${7 * rowH + 50}">${h}h</text>`;
-    if (status && status.now) {
-      const x = left + toMin(status.now.time), y = status.now.day * rowH;
-      out += `<rect x="${x - 2}" y="${y + 2}" width="8" height="${rowH - 4}" fill="#e74c3c"/>`;
-    }
-    out += '</svg>';
-    if (isBlind(p)) out += `<div class="muted" style="margin-top:4px">■ <span style="color:#2E7D5B">haut / ouvert 100 %</span> · <span style="color:#555">bas / fermé 0 %</span>${capsOf(p).position !== false ? ' · clair = ouverture partielle' : ''}${capsOf(p).tilt ? ' · <span style="color:#2980b9">bleu = lames</span>' : ''}</div>`;
-    else if (p.periods.some(r => r.level)) out += `<div class="muted" style="margin-top:4px">Plus la couleur est claire, plus l'intensité est faible.</div>`;
     return out;
   }
 
-  // ------------------------------------------------------------------ render
-  function renderTabs() {
-    $('tabs').innerHTML = plans.map(p => {
-      const st = status && status.plans.find(s => s.id === p.id);
-      const off = !p.enabled || (st && st.inSeason === false);
-      return `<div class="tab ${p.id === active ? 'active' : ''} ${off ? 'off' : ''}" data-tab="${p.id}" title="${p.season ? 'Valable ' + esc(seasonText(p.season)) : ''}">
-        <span class="st ${st && st.on && !off ? 'on' : ''}"></span>${p.season ? '📅 ' : ''}${esc(p.name)}</div>`;
+  function weekTimeline(p) {
+    const arr = weekStates(p);
+    const rows = DAY_SHORT.map((n, d) => {
+      const today = status && status.now && status.now.day === d;
+      const segs = daySegments(arr, d).map(s => {
+        const w = (s.end - s.start) / 14.4;
+        return `<i style="left:${s.start / 14.4}%;width:${w}%;background:${colorOf(s.a)};position:absolute;top:0;bottom:0;border-radius:4px;
+          display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#1F2328;font-style:normal;overflow:hidden">${w > 9 ? esc(shortLabel(s.a)) : ''}</i>`;
+      }).join('');
+      const now = today ? `<b style="position:absolute;top:-3px;bottom:-3px;width:2px;background:#E11D48;left:${toMin(status.now.time) / 14.4}%"></b>` : '';
+      return `<div class="row" style="flex-wrap:nowrap;margin:5px 0">
+        <span style="width:34px;font-size:12.5px;${today ? 'font-weight:800' : 'color:var(--muted)'}">${n.replace('.', '')}</span>
+        <div style="position:relative;flex:1;height:24px;background:var(--soft);border-radius:5px">${segs}${now}</div></div>`;
     }).join('');
-    $('tabs').querySelectorAll('[data-tab]').forEach(el => el.onclick = () => { active = el.dataset.tab; render(); });
-    $('addDevBtn').classList.toggle('active', active === '__add');
-    const act = $('tabs').querySelector('.tab.active');
-    if (act) act.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    setTimeout(updateArrows, 350);
+    return `${rows}<div class="scale" style="margin-left:42px"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>`;
   }
-
-  // Left / right arrows instead of a horizontal scrollbar
-  function updateArrows() {
-    const t = $('tabs');
-    const overflow = t.scrollWidth > t.clientWidth + 2;
-    $('tabLeft').classList.toggle('hidden', !overflow);
-    $('tabRight').classList.toggle('hidden', !overflow);
-    $('tabLeft').classList.toggle('disabled', t.scrollLeft <= 2);
-    $('tabRight').classList.toggle('disabled', t.scrollLeft + t.clientWidth >= t.scrollWidth - 2);
-  }
-
-  const devIcon = d => (d.caps && d.caps.blind ? '🪟' : d.caps && d.caps.dim ? '💡' : '🔌');
-  const devType = d => (d.caps && d.caps.blind ? (d.caps.cover || 'volet / store') : d.caps && d.caps.dim ? 'variateur' : 'ON/OFF');
-  const newPeriod = (blind, start, end) => ({ id: uid('r'), days: [0, 1, 2, 3, 4, 5, 6], start, end, level: null,
-    startAction: { type: 'up', value: null }, endAction: { type: blind ? 'down' : 'none', value: null } });
-
-  const plansOfDevice = id => plans.filter(p => p.devices.includes(id));
-
-  // Accent / case insensitive text for searching
-  const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  let addFilter = '';
-
-  function renderAdd() {
-    $('content').innerHTML = `<div class="card devlist" id="devlist">
-      <div class="name">Choisissez l'appareil à programmer</div>
-      <div class="search"><span>🔍</span><input type="text" id="devSearch" enterkeyhint="search" placeholder="Rechercher : nom, pièce, type (store, volet…)" value="${esc(addFilter)}" autocomplete="off">
-        <span class="clear" id="devClear" title="Effacer">✕</span></div>
-      <div class="muted">Un appareil peut avoir plusieurs programmes (ex. été / hiver).</div>
-      <div id="devItems"></div></div>`;
-    const inp = $('devSearch');
-    inp.oninput = () => { addFilter = inp.value; renderDevItems(); };
-    inp.onkeydown = e => { // Enter = choose the only / first result
-      if (e.key === 'Enter') { const first = $('devItems').querySelector('[data-dev]'); if (first) first.click(); }
-      if (e.key === 'Escape') { addFilter = ''; inp.value = ''; renderDevItems(); }
-    };
-    $('devClear').onclick = () => { addFilter = ''; inp.value = ''; renderDevItems(); inp.focus(); };
-    renderDevItems();
-    inp.focus();
-  }
-
-  function renderDevItems() {
-    const words = norm(addFilter).split(/\s+/).filter(Boolean);
-    const match = d => words.every(w => norm(`${d.name} ${d.zone} ${devType(d)}`).includes(w));
-    const list = devices.filter(match);
-    const zones = {};
-    list.forEach(d => (zones[d.zone || 'Sans pièce'] = zones[d.zone || 'Sans pièce'] || []).push(d));
-    $('devClear').style.visibility = addFilter ? 'visible' : 'hidden';
-    $('devItems').innerHTML = Object.keys(zones).map(z => `<div class="muted" style="margin-top:8px">${esc(z)}</div>` +
-      zones[z].map(d => { const n = plansOfDevice(d.id).length;
-        return `<div class="dev" data-dev="${d.id}">${devIcon(d)} ${esc(d.name)} <span class="muted">${devType(d)}</span>${n ? `<span class="badge">${n} programme${n > 1 ? 's' : ''}</span>` : ''}</div>`; }).join('')).join('')
-      || `<div class="muted" style="margin-top:10px">${devices.length ? `Aucun appareil ne correspond à « ${esc(addFilter)} ».` : 'Aucun appareil compatible trouvé.'}</div>`;
-    $('devItems').querySelectorAll('[data-dev]').forEach(el => el.onclick = () => renderNameForm(devById(el.dataset.dev)));
-  }
-
-  // Step 2: name the new programme (pre-filled with the device name)
-  function renderNameForm(d) {
-    addFilter = '';
-    const existing = plansOfDevice(d.id);
-    $('content').innerHTML = `<div class="card">
-      <div class="name">${devIcon(d)} Nouveau programme pour « ${esc(d.name)} »</div>
-      ${existing.length ? `<div class="warn">Cet appareil a déjà : ${existing.map(p => `« ${esc(p.name)} »`).join(', ')}.
-        Donnez un nom différent (ex. « ${esc(d.name)} été ») et réglez sa période de validité pour qu'ils ne se contredisent pas.</div>` : ''}
-      <div class="row" style="margin-top:10px"><span>Nom</span><input type="text" id="newName" class="grow" value="${esc(d.name)}"></div>
-      <div class="row" style="margin-top:12px;justify-content:flex-end">
-        <span class="btn" id="newCancel">Annuler</span><span class="btn ok" id="newCreate">✔ Créer</span></div>
-    </div>`;
-    const inp = $('newName');
-    inp.focus(); inp.select();
-    $('newCancel').onclick = () => renderAdd();
-    const create = () => {
-      const name = inp.value.trim();
-      if (!name) return toast('Donnez un nom au programme.');
-      if (plans.some(p => p.name.trim().toLowerCase() === name.toLowerCase())) return toast(`Le nom « ${name} » est déjà utilisé.`);
-      const blind = !!(d.caps && d.caps.blind);
-      const p = { id: uid('p'), name, kind: blind ? 'blind' : 'switch', enabled: true, applyOnStart: true, notify: false, devices: [d.id],
-        season: null, periods: [newPeriod(blind, '06:00', '08:00')] };
-      if (blind) { p.periods[0].start = '08:00'; p.periods[0].end = '20:00'; }
-      plans.push(p); active = p.id; setDirty(true); render();
-    };
-    $('newCreate').onclick = create;
-    inp.onkeydown = e => { if (e.key === 'Enter') create(); };
+  function todayBar(p) {
+    if (!status || !status.now) return '';
+    const arr = weekStates(p), d = status.now.day;
+    return `<div class="daybar">${daySegments(arr, d).map(s => `<i style="left:${s.start / 14.4}%;width:${(s.end - s.start) / 14.4}%;background:${colorOf(s.a)}"></i>`).join('')}
+      <b style="left:${toMin(status.now.time) / 14.4}%"></b></div>
+      <div class="scale"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>`;
   }
 
   // ------------------------------------------------------------------ seasons
-  const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   const md = str => { const [m, d] = String(str).split('-').map(Number); return { m, d }; };
-  const seasonText = se => { const f = md(se.from), t = md(se.to); return `du ${f.d} ${MONTHS[f.m - 1]} au ${t.d} ${MONTHS[t.m - 1]}`; };
-  function seasonDays(se) { // set of MMDD numbers covered by a season (null = all year)
+  const seasonText = se => { const f = md(se.from), t = md(se.to); return tr('du {a} au {b}', { a: `${f.d} ${MONTHS[f.m - 1]}`, b: `${t.d} ${MONTHS[t.m - 1]}` }); };
+  // Named seasons: dates set in Réglages (setting 'seasons'); a plan using one stores { preset, from, to }
+  const SEASON_KEYS = ['printemps', 'ete', 'automne', 'hiver'];
+  const SEASON_INFO = {
+    printemps: { label: 'Printemps', icon: '🌸', en: 'au printemps' }, ete: { label: 'Été', icon: '☀️', en: 'en été' },
+    automne: { label: 'Automne', icon: '🍂', en: 'en automne' }, hiver: { label: 'Hiver', icon: '❄️', en: 'en hiver' }, // translated with tr()
+  };
+  const DEFAULT_SEASONS = { printemps: { from: '03-01', to: '05-31' }, ete: { from: '06-01', to: '08-31' },
+    automne: { from: '09-01', to: '11-30' }, hiver: { from: '12-01', to: '02-29' } };
+  let SEASONS = JSON.parse(JSON.stringify(DEFAULT_SEASONS));
+  let seasonsDraft = null; // season dates being edited in Réglages, not saved yet
+  let pauseEditing = false; // holiday switch / date changed in Réglages, not applied yet
+  const validMd = v => /^\d{2}-\d{2}$/.test(String(v || ''));
+  const normSeasons = o => Object.fromEntries(SEASON_KEYS.map(k => [k, o && o[k] && validMd(o[k].from) && validMd(o[k].to)
+    ? { from: o[k].from, to: o[k].to } : { ...DEFAULT_SEASONS[k] }]));
+  const seasonOf = p => (p.season && p.season.preset && SEASONS[p.season.preset] ? { ...p.season, ...SEASONS[p.season.preset] } : p.season);
+  const seasonLabel = k => tr(SEASON_INFO[k].label);
+  const seasonName = se => (!se ? null : se.preset ? seasonLabel(se.preset) : seasonText(se));
+  const seasonSentence = se => (!se ? tr('Ce programme s\'applique toute l\'année.')
+    : se.preset ? tr('Ce programme ne s\'applique qu\'{when} : {dates} (chaque année). Dates réglables dans Réglages › Saisons.', { when: tr(SEASON_INFO[se.preset].en), dates: seasonText(se) })
+    : tr('Ce programme ne s\'applique que {dates} (chaque année).', { dates: seasonText(se) }));
+  function seasonDays(se) {
     const out = new Set();
     for (let m = 1; m <= 12; m++) for (let d = 1; d <= 31; d++) {
       const v = m * 100 + d;
@@ -325,290 +490,658 @@
     }
     return out;
   }
-  function conflicts(p) { // other enabled programmes of the same device whose periods of validity overlap
+  function conflicts(p) {
     if (!p.enabled) return [];
-    const mine = seasonDays(p.season);
+    const mine = seasonDays(seasonOf(p));
     return plans.filter(o => o !== p && o.enabled && o.devices.some(id => p.devices.includes(id))
-      && [...seasonDays(o.season)].some(v => mine.has(v)));
+      && [...seasonDays(seasonOf(o))].some(v => mine.has(v)));
+  }
+  function conflictHtml(p) {
+    const c = conflicts(p);
+    return c.length ? `<div class="warn">⚠️ ${tr(c.length > 1 ? '{list} commandent aussi cet appareil sur la même période : les programmes risquent de se contredire. Réglez des périodes de validité différentes ou désactivez-en un.'
+      : '{list} commande aussi cet appareil sur la même période : les programmes risquent de se contredire. Réglez des périodes de validité différentes ou désactivez-en un.', { list: c.map(o => `« ${esc(o.name)} »`).join(', ') })}</div>` : '';
   }
   function mdSelect(key, val) {
     const { m, d } = md(val);
     return `<select data-season="${key}-d">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${i + 1 === d ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
       <select data-season="${key}-m">${MONTHS.map((n, i) => `<option value="${i + 1}" ${i + 1 === m ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
   }
-  const PRESETS = { ete: { from: '06-01', to: '09-30' }, hiver: { from: '10-01', to: '05-31' } };
-  const isSp = (se, k) => !!se && se.from === PRESETS[k].from && se.to === PRESETS[k].to;
-  function seasonCard(p) {
-    const se = p.season;
-    return `<div class="card" id="seasonCard">
-      <div class="row"><b>📅 Période de validité</b>
-        <span class="chip wide ${se ? '' : 'on'}" data-sp="all">Toute l'année</span>
-        <span class="chip wide ${isSp(se, 'ete') ? 'on' : ''}" data-sp="ete">☀️ Été</span><span class="chip wide ${isSp(se, 'hiver') ? 'on' : ''}" data-sp="hiver">❄️ Hiver</span>
-        <span class="chip wide ${se && !isSp(se, 'ete') && !isSp(se, 'hiver') ? 'on' : ''}" data-sp="custom">Dates…</span></div>
-      ${se ? `<div class="row" style="margin-top:8px"><span>Du</span>${mdSelect('from', se.from)}<span>au</span>${mdSelect('to', se.to)}</div>` : ''}
-      <div class="muted" style="margin-top:6px">${se ? `Ce programme ne s'applique que ${esc(seasonText(se))} (chaque année).` : 'Ce programme s\'applique toute l\'année.'}</div>
+
+  // ------------------------------------------------------------------ status text
+  const nextText = n => (n ? `${DAY_SHORT[n.day]} ${n.time}` : null);
+  function planNowText(p) { // short sentence for cards / header
+    const st = stOf(p);
+    if (!p.enabled) return tr('Désactivé');
+    if (!st || dirty) return tr('Enregistrez pour mettre à jour');
+    if (st.inSeason === false) return tr('Hors période · s\'applique {when}', { when: seasonOf(p).preset ? `${tr(SEASON_INFO[seasonOf(p).preset].en)} (${seasonText(seasonOf(p))})` : seasonText(seasonOf(p)) });
+    if (st.awayNow) return tr('🚶 Personne à la maison · programme suspendu');
+    if (status.paused) return tr('🏖️ Vacances · programme en pause');
+    const parts = [st.label];
+    if (st.next) parts.push(tr('jusqu\'à {time}', { time: st.next.time + (st.next.day !== status.now.day ? ` (${DAY_SHORT[st.next.day]})` : '') }) + ` → ${st.next.label}`);
+    if (p.season) parts.push(seasonName(seasonOf(p)));
+    return parts.join(' · ');
+  }
+  function planBigValue(p) {
+    const st = stOf(p);
+    if (!p.enabled || !st || st.inSeason === false) return '—';
+    if (st.awayNow) return '🚶';
+    return st.label.replace(/^(Ouverture|Open) /, '').replace(/ \((fermé|closed)\)$/, '');
+  }
+  const isLive = p => { const st = stOf(p); return !!(p.enabled && st && st.inSeason !== false && !st.awayNow && st.on && !status.paused); };
+
+  // ------------------------------------------------------------------ filter / sort (shared by overview and programmes tabs)
+  const SORTS = [['order', 'Ordre de création'], ['name', 'Nom (A → Z)'], ['device', 'Appareil'], ['state', 'Actifs d\'abord']]; // labels translated with tr()
+  const planDevKey = p => { const d = devById(p.devices[0]); return d ? `${d.name} ${d.zone}` : '~'; };
+  const stateRank = p => { const st = stOf(p); return isLive(p) ? 0 : p.enabled && !(st && st.inSeason === false) ? 1 : p.enabled ? 2 : 3; };
+  function visiblePlans() {
+    const list = plans.filter(p => !devFilter || p.devices.includes(devFilter));
+    const byName = (a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' });
+    if (sortMode === 'name') list.sort(byName);
+    else if (sortMode === 'device') list.sort((a, b) => planDevKey(a).localeCompare(planDevKey(b), 'fr', { sensitivity: 'base' }) || byName(a, b));
+    else if (sortMode === 'state') list.sort((a, b) => stateRank(a) - stateRank(b) || byName(a, b));
+    return list;
+  }
+  function filterBar() {
+    const used = devices.filter(d => plans.some(p => p.devices.includes(d.id)));
+    if (devFilter && !used.some(d => d.id === devFilter)) devFilter = '';
+    return `<div class="filterbar">
+      <select id="devFilter" class="${devFilter ? 'on' : ''}" title="${tr('Filtrer par appareil')}">
+        <option value="">🔎 ${tr('Tous les appareils')} · ${plural(plans.length, '{n} programme', '{n} programmes')}</option>
+        ${used.map(d => `<option value="${d.id}" ${devFilter === d.id ? 'selected' : ''}>${devIcon(d)} ${esc(d.name)}${d.zone ? ` · ${esc(d.zone)}` : ''} (${plansOfDevice(d.id).length})</option>`).join('')}
+      </select>
+      <select id="sortMode" style="flex:0 1 170px" title="${tr('Trier les programmes')}">
+        ${SORTS.map(([k, l]) => `<option value="${k}" ${sortMode === k ? 'selected' : ''}>↕ ${tr(l)}</option>`).join('')}
+      </select>
+      ${devFilter ? `<span class="clear" id="devFilterClear" title="${tr('Retirer le filtre')}">✕</span>` : ''}
     </div>`;
   }
-  function conflictHtml(p) {
-    const c = conflicts(p);
-    return c.length ? `<div class="warn">⚠️ ${c.map(o => `« ${esc(o.name)} »`).join(', ')} commande${c.length > 1 ? 'nt' : ''} aussi cet appareil sur la même période :
-      les programmes risquent de se contredire. Réglez des périodes de validité différentes ou désactivez-en un.</div>` : '';
+  function bindFilterBar() {
+    const remember = () => { try { localStorage.setItem('gs.devFilter', devFilter); localStorage.setItem('gs.sortMode', sortMode); } catch (e) { /* ignore */ } };
+    if ($('devFilter')) $('devFilter').onchange = () => { devFilter = $('devFilter').value; remember(); render(); };
+    if ($('sortMode')) $('sortMode').onchange = () => { sortMode = $('sortMode').value; remember(); render(); };
+    if ($('devFilterClear')) $('devFilterClear').onclick = () => { devFilter = ''; remember(); render(); };
   }
 
-  function statusLine(p) {
-    const st = status && status.plans.find(s => s.id === p.id);
-    if (!st || dirty) return '<span class="muted">Enregistrez pour mettre à jour l\'état prévu.</span>';
-    if (st.inSeason === false) return `<span class="pill">Hors période</span> <span class="muted">s'appliquera ${esc(seasonText(p.season))}</span>`;
-    const lbl = st.label || (st.on ? 'ON' : 'OFF');
-    return `Prévu maintenant : <span class="pill ${st.on ? 'on' : ''}">${esc(lbl)}</span>` +
-      (st.next ? ` <span class="muted">→ ${esc(st.next.label || (st.next.on ? 'ON' : 'OFF'))} ${DAY_NAMES[st.next.day]} à ${st.next.time}</span>` : '');
+  // ------------------------------------------------------------------ overview tab
+  function nextGlobalChange() {
+    if (!status) return null;
+    const nowWm = status.now.day * 1440 + toMin(status.now.time);
+    let best = null;
+    for (const p of plans) {
+      const st = stOf(p);
+      if (!p.enabled || !st || st.inSeason === false || st.awayNow || !st.next) continue;
+      const wm = st.next.day * 1440 + toMin(st.next.time);
+      const delta = (wm - nowWm + WEEK) % WEEK || WEEK;
+      if (!best || delta < best.delta) best = { delta, n: st.next };
+    }
+    return best && best.n;
   }
 
-  function renderPlan(p) {
-    const devs = p.devices.map(devById);
-    const dev = devs[0];
-    $('content').innerHTML = `
+  function renderOverview() {
+    const mode = status ? (status.paused ? 'holiday' : status.mode) : 'auto';
+    const modes = [['auto', '🏠 ' + tr('Automatique')], ['home', '🙋 ' + tr('Présent')], ['away', '🚶 ' + tr('Absent')], ['holiday', '🏖️ ' + tr('Vacances')]];
+    const users = (status && status.users) || [];
+    let presence;
+    if (!status) presence = '';
+    else if (status.paused) presence = `<span class="pill pause">🏖️ ${status.pause && status.pause.until ? tr('Vacances jusqu\'au {date}', { date: new Date(status.pause.until).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }) }) : tr('Vacances')}</span>`;
+    else if (status.home) presence = `<span class="pill on">🏠 ${tr('Quelqu\'un est à la maison')}${status.mode === 'auto' && users.length ? ` · ${users.filter(u => u.present).length}/${users.length}` : ''}</span>`;
+    else presence = `<span class="pill away">🚶 ${tr('Personne à la maison')}</span>`;
+    const nx = nextGlobalChange();
+
+    $('view').innerHTML = `
       <div class="card">
-        <div class="row">
-          <div class="grow"><input type="text" class="nameEdit" data-act="name" value="${esc(p.name)}" title="Nom du programme (cliquer pour modifier)">
-            <div class="muted">${dev ? `${devIcon(dev)} ${esc(dev.zone)} · ${esc(devType(dev))}` : '⚠️ appareil introuvable'}${devs.length > 1 ? ` · ${devs.length} appareils` : ''}</div></div>
-          <span class="switch ${p.enabled ? 'on' : ''}" data-act="enabled"><span class="knob"></span>Actif</span>
-          <span class="ibtn primary" data-act="savePlan" title="Enregistrer cet appareil">💾<span class="dot"></span></span>
-          <span class="ibtn" data-act="delPlan" title="Supprimer cet appareil du planificateur">🗑</span>
-        </div>
-        <div id="conflict">${conflictHtml(p)}</div>
-        <div class="row" style="margin-top:8px"><span id="stLine">${statusLine(p)}</span></div>
-        <div class="row" style="margin-top:8px">
-          <span class="muted">Tester :</span>
-          ${isBlind(p) ? `<span class="btn ok" data-act="test-on">⬆ Haut</span><span class="btn" data-act="test-off">⬇ Bas</span>`
-            : `<span class="btn ok" data-act="test-on">⏻ Allumer</span><span class="btn" data-act="test-off">⭘ Éteindre</span>`}
-        </div>
+        <div class="label">${tr('Mode')}</div>
+        <div class="row">${modes.map(([k, l]) => `<span class="chip ${mode === k ? 'on' : ''}" data-mode="${k}">${l}</span>`).join('')}</div>
+        <div class="row" style="margin-top:12px">${presence}${nx ? `<span class="pill">${tr('Prochain changement {when}', { when: esc(nextText(nx)) })}</span>` : ''}
+          ${status ? `<span class="pill">🕒 ${DAY_SHORT[status.now.day]} ${status.now.time}</span>` : ''}</div>
+        <div class="bigbtn" id="applyAll">↻ ${tr('Appliquer maintenant')}</div>
       </div>
-      ${seasonCard(p)}
-      <div class="card" id="tl">${timelineSVG(p)}</div>
-      <div id="periods">${p.periods.map((r, i) => `
-        <div class="card period" data-i="${i}">
-          <div class="row" style="justify-content:space-between">
-            <div class="days">${DAYS.map((l, d) => `<span class="chip ${r.days.includes(d) ? 'on' : ''}" data-day="${d}" title="${DAY_NAMES[d]}">${l}</span>`).join('')}</div>
-            <div class="row">
-              <span class="ibtn primary" data-act="savePeriod" title="Enregistrer">💾<span class="dot"></span></span>
-              <span class="ibtn" data-act="del" title="Supprimer la plage">🗑</span>
-            </div>
+      <div class="section">${tr('Programmes')}${devFilter ? ` · ${visiblePlans().length} / ${plans.length}` : ''}</div>
+      ${plans.length ? filterBar() : ''}
+      ${visiblePlans().length ? visiblePlans().map(p => {
+        const st = stOf(p), off = !p.enabled || (st && st.inSeason === false);
+        return `<div class="card pcard ${isLive(p) ? 'live' : ''} ${off ? 'dim' : ''}" data-open="${p.id}">
+          <div class="row" style="flex-wrap:nowrap">
+            <div class="ico ${isLive(p) ? 'live' : ''}">${planIcon(p)}</div>
+            <div class="grow ptxt"><div class="pname">${esc(p.name)}</div><div class="muted">${esc(planNowText(p))}</div></div>
+            <div class="pval">${esc(planBigValue(p))}</div>
+            <div class="sw ${p.enabled ? 'on' : ''}" data-toggle="${p.id}" title="${tr('Activer / désactiver')}"></div>
           </div>
-          <div class="row" style="margin-top:8px">
-            <span>${isBlind(p) ? 'De' : 'Allumé de'}</span><input type="time" data-f="start" value="${esc(r.start)}">
-            <span>à</span><input type="time" data-f="end" value="${esc(r.end)}">
-            <span class="muted" data-f="hint">${hint(r)}</span>
-          </div>
-          ${actionRows(p, r)}
-          <div class="row" style="margin-top:6px">
-            <span class="chip wide" data-preset="week">Lun–Ven</span><span class="chip wide" data-preset="we">Week-end</span><span class="chip wide" data-preset="all">Tous les jours</span>
-          </div>
-        </div>`).join('')}
-      </div>
-      <div class="add" data-act="addPeriod">＋ Ajouter une plage horaire</div>
-      <details class="card"><summary>⚙️ Options</summary>
-        <div class="row" style="margin-top:6px"><span class="switch ${p.applyOnStart ? 'on' : ''}" data-act="applyOnStart"><span class="knob"></span>Rattraper l'état prévu au redémarrage de Homey</span></div>
-        <div class="row" style="margin-top:6px"><span class="switch ${p.notify ? 'on' : ''}" data-act="notify"><span class="knob"></span>Notification Timeline à chaque commutation</span></div>
-        ${isBlind(p) ? `<div class="row" style="margin-top:6px"><span class="switch ${p.invert ? 'on' : ''}" data-act="invert"><span class="knob"></span>Inverser le sens de l'ouverture (si votre store se ferme quand vous demandez 100 %)</span></div>` : ''}
-      </details>`;
-    bindPlan(p);
+          ${todayBar(p)}
+        </div>`; }).join('')
+      : `<div class="card muted">${plans.length ? tr('Aucun programme pour cet appareil.') : tr('Aucun programme pour l\'instant.')}</div>`}
+      <div class="addline" id="ovAdd">＋ ${tr('Ajouter un appareil')}</div>`;
+
+    document.querySelectorAll('[data-mode]').forEach(ch => ch.onclick = () => setMode(ch.dataset.mode));
+    $('applyAll').onclick = applyAll;
+    bindFilterBar();
+    $('ovAdd').onclick = () => { view = 'programmes'; active = '__add'; render(); };
+    document.querySelectorAll('[data-open]').forEach(c => c.onclick = e => {
+      if (e.target.closest('[data-toggle]')) return;
+      view = 'programmes'; active = c.dataset.open; render();
+    });
+    document.querySelectorAll('[data-toggle]').forEach(sw => sw.onclick = async () => {
+      const p = plans.find(x => x.id === sw.dataset.toggle);
+      p.enabled = !p.enabled; sw.classList.toggle('on', p.enabled);
+      await save();
+    });
   }
 
-  // Action controls of a period, depending on the device type
-  function blindRow(r, key, caps) {
-    const a = r[key];
-    const types = (key === 'endAction' ? ['none'] : []).concat(['up', 'down'], caps.position !== false ? ['position'] : [], caps.tilt ? ['tilt'] : []);
-    const when = key === 'startAction' ? `À ${esc(r.start)}` : `À ${esc(r.end)}`;
-    return `<div class="act" data-key="${key}" style="margin-top:8px">
-      <div class="row"><span class="muted" style="min-width:52px" data-when="${key}">${when}</span>
-        ${types.map(t => `<span class="chip wide ${a.type === t ? 'on' : ''}" data-type="${t}">${BLIND_LABEL[t]}</span>`).join('')}</div>
-      ${a.type === 'position' || a.type === 'tilt' ? sliderRow(a.value == null ? 50 : a.value, 0, a.type === 'tilt' ? 'Lames' : 'Intensité', a.type) : ''}
+  async function setMode(mode) {
+    if (dirty) return toast(tr('Enregistrez d\'abord vos modifications (💾).'));
+    if (mode === 'holiday') await call(H.set, 'pause', { paused: true, until: null });
+    else {
+      await call(H.set, 'mode', mode);
+      if (status && status.paused) await call(H.set, 'pause', { paused: false, until: null });
+    }
+    toast(tr({ auto: 'Mode automatique : présence détectée par Homey', home: 'Mode Présent', away: 'Mode Absent', holiday: 'Mode vacances activé' }[mode]));
+    setTimeout(() => refreshStatus(), 900);
+  }
+  async function applyAll() {
+    if (dirty) return toast(tr('Enregistrez d\'abord vos modifications (💾).'));
+    await call(H.api, 'POST', '/apply', {});
+    toast(tr('Programmes appliqués ✔'));
+    setTimeout(() => refreshStatus(), 1200);
+  }
+
+  // ------------------------------------------------------------------ programmes tab
+  function renderProgrammes() {
+    $('view').innerHTML = `
+      ${plans.length ? filterBar() : ''}
+      <div class="tabbar">
+        <div class="ibtn arrow" id="tabLeft" title="${tr('Précédents')}">◀</div>
+        <div class="tabs" id="tabs"></div>
+        <div class="ibtn arrow" id="tabRight" title="${tr('Suivants')}">▶</div>
+        <div class="addbtn ${active === '__add' ? 'on' : ''}" id="addDevBtn">＋ ${tr('Appareil')}</div>
+      </div>
+      <div id="content"></div>`;
+    $('tabLeft').onclick = () => $('tabs').scrollBy({ left: -$('tabs').clientWidth * 0.7 });
+    $('tabRight').onclick = () => $('tabs').scrollBy({ left: $('tabs').clientWidth * 0.7 });
+    $('tabs').addEventListener('scroll', updateArrows);
+    $('addDevBtn').onclick = () => { active = '__add'; render(); };
+    bindFilterBar();
+    renderTabs();
+    if (active === '__add') renderAdd(); else renderPlan(plan());
+  }
+
+  function renderTabs() {
+    if (!$('tabs')) return;
+    $('tabs').innerHTML = visiblePlans().map(p => {
+      const st = stOf(p), off = !p.enabled || (st && st.inSeason === false);
+      return `<div class="tab ${p.id === active ? 'active' : ''} ${off ? 'off' : ''}" data-tab="${p.id}">
+        <span class="st ${isLive(p) ? 'on' : ''}"></span>${p.season ? (p.season.preset ? SEASON_INFO[p.season.preset].icon : '📅') + ' ' : ''}${esc(p.name)}</div>`;
+    }).join('');
+    $('tabs').querySelectorAll('[data-tab]').forEach(el => el.onclick = () => { active = el.dataset.tab; render(); });
+    const act = $('tabs').querySelector('.tab.active');
+    if (act) act.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    setTimeout(updateArrows, 350);
+  }
+  function updateArrows() {
+    const t = $('tabs'); if (!t) return;
+    const overflow = t.scrollWidth > t.clientWidth + 2;
+    $('tabLeft').classList.toggle('hidden', !overflow); $('tabRight').classList.toggle('hidden', !overflow);
+    $('tabLeft').classList.toggle('disabled', t.scrollLeft <= 2);
+    $('tabRight').classList.toggle('disabled', t.scrollLeft + t.clientWidth >= t.scrollWidth - 2);
+  }
+
+  // add a device (search + name)
+  const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  let addFilter = '';
+  function renderAdd() {
+    $('content').innerHTML = `<div class="card">
+      <div class="pname">${tr('Choisissez l\'appareil à programmer')}</div>
+      <div class="search"><span>🔍</span><input type="text" id="devSearch" enterkeyhint="search" placeholder="${tr('Rechercher : nom, pièce, type (store, volet…)')}" value="${esc(addFilter)}" autocomplete="off">
+        <span class="clear" id="devClear" title="${tr('Effacer')}">✕</span></div>
+      <div class="muted">${tr('Un appareil peut avoir plusieurs programmes (ex. été / hiver).')}</div>
+      <div id="devItems"></div></div>`;
+    const inp = $('devSearch');
+    inp.oninput = () => { addFilter = inp.value; renderDevItems(); };
+    inp.onkeydown = e => {
+      if (e.key === 'Enter') { const first = $('devItems').querySelector('[data-dev]'); if (first) first.click(); }
+      if (e.key === 'Escape') { addFilter = ''; inp.value = ''; renderDevItems(); }
+    };
+    $('devClear').onclick = () => { addFilter = ''; inp.value = ''; renderDevItems(); inp.focus(); };
+    renderDevItems();
+    inp.focus();
+  }
+  function renderDevItems() {
+    const words = norm(addFilter).split(/\s+/).filter(Boolean);
+    const list = devices.filter(d => words.every(w => norm(`${d.name} ${d.zone} ${devType(d)}`).includes(w)));
+    const zones = {};
+    const noZone = tr('Sans pièce');
+    list.forEach(d => (zones[d.zone || noZone] = zones[d.zone || noZone] || []).push(d));
+    $('devClear').style.visibility = addFilter ? 'visible' : 'hidden';
+    $('devItems').innerHTML = Object.keys(zones).map(z => `<div class="label" style="margin-top:12px">${esc(z)}</div>` +
+      zones[z].map(d => { const n = plansOfDevice(d.id).length;
+        return `<div class="dev" data-dev="${d.id}">${devIcon(d)} ${esc(d.name)} <span class="muted">${devType(d)}</span>${n ? `<span class="badge">${plural(n, '{n} programme', '{n} programmes')}</span>` : ''}</div>`; }).join('')).join('')
+      || `<div class="muted" style="margin-top:10px">${devices.length ? tr('Aucun appareil ne correspond à « {q} ».', { q: esc(addFilter) }) : tr('Aucun appareil compatible trouvé.')}</div>`;
+    $('devItems').querySelectorAll('[data-dev]').forEach(el => el.onclick = () => renderNameForm(devById(el.dataset.dev)));
+  }
+  function renderNameForm(d) {
+    addFilter = '';
+    const existing = plansOfDevice(d.id);
+    $('content').innerHTML = `<div class="card">
+      <div class="pname">${devIcon(d)} ${tr('Nouveau programme pour « {name} »', { name: esc(d.name) })}</div>
+      ${existing.length ? `<div class="warn">${tr('Cet appareil a déjà : {list}. Donnez un nom différent (ex. « {name} été ») et réglez sa période de validité pour qu\'ils ne se contredisent pas.',
+        { list: existing.map(p => `« ${esc(p.name)} »`).join(', '), name: esc(d.name) })}</div>` : ''}
+      <div class="row" style="margin-top:12px"><span>${tr('Nom')}</span><input type="text" id="newName" class="grow" value="${esc(d.name)}"></div>
+      <div class="muted" style="margin-top:8px">${tr('Le programme est créé <b>désactivé</b> : réglez ses plages, puis activez-le avec l\'interrupteur.')}</div>
+      <div class="row" style="margin-top:14px;justify-content:flex-end">
+        <span class="btn" id="newCancel">${tr('Annuler')}</span><span class="btn hot" id="newCreate">✔ ${tr('Créer')}</span></div>
     </div>`;
-  }
-  // Blind opening: 0 % = closed (no light), 100 % = fully open
-  const pctText = (v, kind) => kind === 'position' ? (v === 0 ? '0 % (fermé)' : v === 100 ? '100 % (ouvert)' : `${v} %`) : `${v} %`;
-  function sliderRow(v, min, label, kind) {
-    return `<div class="row" style="margin-top:6px"><span class="muted">${label}</span>
-      <input type="range" min="${min}" max="100" step="5" value="${v}" class="grow" data-slider="1" data-kind="${kind || ''}"><b data-out="1" style="min-width:110px;text-align:right">${pctText(v, kind)}</b></div>`;
-  }
-  function actionRows(p, r) {
-    const caps = capsOf(p);
-    if (isBlind(p)) return blindRow(r, 'startAction', caps) + blindRow(r, 'endAction', caps);
-    if (!caps.dim) return '';
-    return `<div class="act" data-key="level" style="margin-top:8px">
-      <div class="row"><span class="muted">Intensité</span>
-        <span class="chip wide ${r.level ? '' : 'on'}" data-type="full">Normale</span>
-        <span class="chip wide ${r.level ? 'on' : ''}" data-type="pct">Réglée en %</span></div>
-      ${r.level ? sliderRow(r.level, 5, '💡') : ''}</div>`;
+    const inp = $('newName');
+    inp.focus(); inp.select();
+    $('newCancel').onclick = () => renderAdd();
+    const create = () => {
+      const name = inp.value.trim();
+      if (!name) return toast(tr('Donnez un nom au programme.'));
+      if (plans.some(p => p.name.trim().toLowerCase() === name.toLowerCase())) return toast(tr('Le nom « {name} » est déjà utilisé.', { name }));
+      const blind = !!(d.caps && d.caps.blind);
+      const p = { id: uid('p'), name, kind: blind ? 'blind' : 'switch', enabled: false, applyOnStart: true, notify: false, devices: [d.id],
+        season: null, away: defaultAway(blind), periods: [newPeriod(blind, blind ? '08:00' : '06:00', blind ? '20:00' : '08:00')] };
+      plans.push(p); active = p.id; if (devFilter && devFilter !== d.id) devFilter = ''; setDirty(true); render();
+    };
+    $('newCreate').onclick = create;
+    inp.onkeydown = e => { if (e.key === 'Enter') create(); };
   }
 
+  // programme detail
+  const BLIND_LABEL = { none: 'Rien', up: '⬆ Haut', down: '⬇ Bas', position: '☀️ Intensité %', tilt: 'Lames %' }; // translated with tr()
+  const pctText = (v, kind) => kind === 'position' ? (v === 0 ? tr('0 % (fermé)') : v === 100 ? tr('100 % (ouvert)') : `${v} %`) : `${v} %`;
+  const stepper = (v, kind) => `<div class="stepper"><span class="sbtn" data-step="-5">–</span><span class="val" data-out="1" data-kind="${kind}">${pctText(v, kind)}</span><span class="sbtn" data-step="5">+</span></div>`;
   function hint(r) {
     const s = toMin(r.start), e = toMin(r.end);
     if (s === null || e === null) return '';
-    if (e === s) return '(24 h)';
-    return e < s ? '(jusqu\'au lendemain)' : '';
+    if (e === s) return '24 h';
+    return e < s ? tr('jusqu\'au lendemain') : '';
+  }
+  function actionRows(p, r) {
+    const caps = capsOf(p);
+    if (isBlind(p)) {
+      return ['startAction', 'endAction'].map(key => {
+        const a = r[key];
+        const types = (key === 'endAction' ? ['none'] : []).concat(['up', 'down'], caps.position !== false ? ['position'] : [], caps.tilt ? ['tilt'] : []);
+        return `<div class="act" data-key="${key}" style="margin-top:12px">
+          <div class="row"><span class="muted" style="min-width:44px" data-when="${key}">${tr('À {time}', { time: esc(key === 'startAction' ? r.start : r.end) })}</span>
+            ${types.map(t => `<span class="chip sm ${a.type === t ? 'on' : ''}" data-type="${t}">${tr(BLIND_LABEL[t])}</span>`).join('')}</div>
+          ${a.type === 'position' || a.type === 'tilt' ? stepper(a.value == null ? 50 : a.value, a.type) : ''}</div>`;
+      }).join('');
+    }
+    if (!caps.dim) return '';
+    return `<div class="act" data-key="level" style="margin-top:12px">
+      <div class="row"><span class="muted">${tr('Intensité')}</span>
+        <span class="chip sm ${r.level ? '' : 'on'}" data-type="full">${tr('Normale')}</span>
+        <span class="chip sm ${r.level ? 'on' : ''}" data-type="pct">${tr('Réglée en %')}</span></div>
+      ${r.level ? stepper(r.level, 'level') : ''}</div>`;
   }
 
-  function refreshTimeline(p) { $('tl').innerHTML = timelineSVG(p); $('stLine').innerHTML = statusLine(p); }
+  function renderPlan(p) {
+    if (!p) return renderAdd();
+    if (!p.away) p.away = defaultAway(isBlind(p));
+    const devs = p.devices.map(devById), dev = devs[0];
+    const st = stOf(p);
+    const awayChoices = (isBlind(p) ? [['none', 'Ne rien faire'], ['up', '⬆ Haut'], ['down', '⬇ Bas']] : [['none', 'Ne rien faire'], ['off', '⭘ Éteindre']]).map(([k, l]) => [k, tr(l)]);
+    const se = seasonOf(p);
+    $('content').innerHTML = `
+      <div class="card">
+        <div class="row" style="flex-wrap:nowrap">
+          <div class="ico ${isLive(p) ? 'live' : ''}">${planIcon(p)}</div>
+          <div class="grow"><input type="text" class="nameEdit" data-act="name" value="${esc(p.name)}" title="${tr('Nom du programme (cliquer pour modifier)')}">
+            <div class="muted">${dev ? `${esc(dev.zone)} · ${esc(devType(dev))}` : '⚠️ ' + tr('appareil introuvable')}${devs.length > 1 ? ` · ${tr('{n} appareils', { n: devs.length })}` : ''}</div></div>
+          <span class="ibtn save" data-act="savePlan" title="${tr('Enregistrer')}">💾<span class="dot"></span></span>
+          <span class="ibtn" data-act="dupPlan" title="${tr('Dupliquer ce programme')}">⧉</span>
+          <span class="ibtn" data-act="delPlan" title="${tr('Supprimer ce programme')}">🗑</span>
+        </div>
+        <div class="row" style="margin-top:12px;flex-wrap:nowrap">
+          <div class="sw ${p.enabled ? 'on' : ''}" data-act="enabled" title="${tr('Activer / désactiver ce programme')}"></div>
+          <b style="flex:none;color:${p.enabled ? 'var(--ok)' : 'var(--muted)'}">${p.enabled ? 'ON' : 'OFF'}</b>
+          <span class="muted grow" id="stLine">${esc(st && !dirty && p.enabled && st.inSeason !== false && !st.awayNow
+            ? tr('Maintenant : {label}', { label: st.label }) + (st.next ? ' · ' + tr('prochain changement {day} {time} → {label}', { day: DAY_NAMES[st.next.day], time: st.next.time, label: st.next.label }) : '') : planNowText(p))}</span>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <span class="muted">${tr('Tester :')}</span>
+          ${isBlind(p) ? `<span class="btn hot" data-act="test-on">⬆ ${tr('Haut')}</span><span class="btn" data-act="test-off">⬇ ${tr('Bas')}</span>`
+            : `<span class="btn hot" data-act="test-on">▶ ${tr('Allumer')}</span><span class="btn" data-act="test-off">■ ${tr('Éteindre')}</span>`}
+        </div>
+        <div class="row" style="margin-top:10px"><span class="btn" data-act="reapply">↺ ${tr('Revenir au programme')}</span></div>
+        <div id="conflict">${conflictHtml(p)}</div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="flex-wrap:nowrap">
+          <div class="grow"><b>🚶 ${tr('Personne à la maison')}</b>
+            <div class="muted">${tr('Désactiver ce programme quand personne n\'est à la maison. Il reprend dès que quelqu\'un rentre.')}</div></div>
+          <div class="sw ${p.away.enabled ? 'on' : ''}" data-act="awayToggle"></div>
+        </div>
+        ${p.away.enabled ? `<div class="row" style="margin-top:10px"><span class="muted">${tr('En partant :')}</span>
+          ${awayChoices.map(([k, l]) => `<span class="chip sm ${p.away.action === k ? 'on' : ''}" data-away="${k}">${l}</span>`).join('')}</div>` : ''}
+      </div>
+
+      <div class="card" id="seasonCard">
+        <div class="pname" style="font-size:15px">📅 ${tr('Période de validité')}</div>
+        <div class="row" style="margin-top:10px">
+          <span class="chip sm ${se ? '' : 'on'}" data-sp="all">🗓 ${tr('Toute l\'année')}</span>
+          ${SEASON_KEYS.map(k => `<span class="chip sm ${se && se.preset === k ? 'on' : ''}" data-sp="${k}">${SEASON_INFO[k].icon} ${seasonLabel(k)}</span>`).join('')}
+          <span class="chip sm ${se && !se.preset ? 'on' : ''}" data-sp="custom">${tr('Dates…')}</span></div>
+        ${se && !se.preset ? `<div class="row" style="margin-top:10px"><span>${tr('Du')}</span>${mdSelect('from', se.from)}<span>${tr('au')}</span>${mdSelect('to', se.to)}</div>` : ''}
+        <div class="muted" style="margin-top:8px" id="seasonTxt">${esc(seasonSentence(se))}</div>
+      </div>
+
+      <div class="card" id="tl">${weekTimeline(p)}</div>
+
+      ${p.periods.map((r, i) => `
+        <div class="card period" data-i="${i}">
+          <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+            <div class="row" style="gap:4px;flex-wrap:nowrap">${DAYS.map((l, d) => `<span class="day ${r.days.includes(d) ? 'on' : ''}" data-day="${d}" title="${DAY_NAMES[d]}">${l}</span>`).join('')}</div>
+            <div class="row" style="flex-wrap:nowrap;gap:6px">
+              <span class="ibtn save" data-act="savePeriod" title="${tr('Enregistrer')}">💾<span class="dot"></span></span>
+              <span class="ibtn" data-act="dup" title="${tr('Dupliquer la plage')}">⧉</span>
+              <span class="ibtn" data-act="del" title="${tr('Supprimer la plage')}">🗑</span>
+            </div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <span>${tr('De')}</span><input type="time" data-f="start" value="${esc(r.start)}">
+            <span>${tr('à')}</span><input type="time" data-f="end" value="${esc(r.end)}">
+            <span class="muted" data-f="hint">${hint(r)}</span>
+          </div>
+          ${actionRows(p, r)}
+          <div class="row" style="margin-top:12px">
+            ${[['week', 'Lun–Ven', [0, 1, 2, 3, 4]], ['we', 'Week-end', [5, 6]], ['all', 'Tous les jours', [0, 1, 2, 3, 4, 5, 6]]].map(([k, l, ds]) =>
+              `<span class="chip sm ${r.days.join() === ds.join() ? 'on' : ''}" data-preset="${k}">${tr(l)}</span>`).join('')}
+          </div>
+        </div>`).join('')}
+      <div class="bigbtn" data-act="addPeriod" style="margin:0 0 12px">＋ ${tr('Ajouter une plage horaire')}</div>
+
+      <details class="card"><summary>⚙️ ${tr('Options')}</summary>
+        <div class="row" style="margin-top:12px;flex-wrap:nowrap"><span class="grow">${tr('Rattraper l\'état prévu au redémarrage de Homey')}</span><div class="sw ${p.applyOnStart ? 'on' : ''}" data-act="applyOnStart"></div></div>
+        <div class="row" style="margin-top:12px;flex-wrap:nowrap"><span class="grow">${tr('Notification Timeline à chaque commutation')}</span><div class="sw ${p.notify ? 'on' : ''}" data-act="notify"></div></div>
+        ${isBlind(p) ? `<div class="row" style="margin-top:12px;flex-wrap:nowrap"><span class="grow">${tr('Inverser le sens de l\'ouverture (si votre store se ferme quand vous demandez 100 %)')}</span><div class="sw ${p.invert ? 'on' : ''}" data-act="invert"></div></div>` : ''}
+      </details>`;
+    bindPlan(p);
+    setDirty(dirty);
+  }
+
+  function refreshTimeline(p) { $('tl').innerHTML = weekTimeline(p); }
 
   function bindPlan(p) {
     const C = $('content');
     const onAct = (act, fn) => C.querySelectorAll(`[data-act="${act}"]`).forEach(el => { el.onclick = () => fn(el); });
-    ['enabled', 'applyOnStart', 'notify', 'invert'].forEach(k => onAct(k, el => {
-      p[k] = !p[k]; el.classList.toggle('on', p[k]); setDirty(true); if (k === 'enabled') { renderTabs(); $('conflict').innerHTML = conflictHtml(p); }
-    }));
+    ['applyOnStart', 'notify', 'invert'].forEach(k => onAct(k, el => { p[k] = !p[k]; el.classList.toggle('on', p[k]); setDirty(true); }));
+    onAct('enabled', async () => {
+      p.enabled = !p.enabled; setDirty(true); renderPlan(p); renderTabs();
+      await save();
+      if (!dirty) toast(tr(p.enabled ? '« {name} » activé ✔' : '« {name} » désactivé', { name: p.name }));
+    });
+    onAct('dupPlan', () => {
+      const base = p.name.trim().replace(/ \((copie|copy)( \d+)?\)$/, '');
+      let name = tr('{base} (copie)', { base }), n = 2;
+      while (plans.some(x => x.name.trim().toLowerCase() === name.toLowerCase())) name = tr('{base} (copie {n})', { base, n: n++ });
+      const c = JSON.parse(JSON.stringify(p));
+      c.id = uid('p'); c.name = name; c.enabled = false;
+      c.periods.forEach(r => { r.id = uid('r'); });
+      plans.splice(plans.indexOf(p) + 1, 0, c);
+      active = c.id; setDirty(true); render();
+      toast(tr('Copie créée (désactivée) : renommez-la, réglez-la puis enregistrez 💾'));
+      const inp = $('content').querySelector('[data-act="name"]'); if (inp) { inp.focus(); inp.select(); }
+    });
+    onAct('awayToggle', () => { p.away.enabled = !p.away.enabled; setDirty(true); renderPlan(p); });
+    C.querySelectorAll('[data-away]').forEach(ch => ch.onclick = () => { p.away.action = ch.dataset.away; setDirty(true); renderPlan(p); });
     onAct('test-on', () => test(p, isBlind(p) ? { blind: 'up', value: null } : { on: true, level: null }));
     onAct('test-off', () => test(p, isBlind(p) ? { blind: 'down', value: null } : { on: false, level: null }));
+    onAct('reapply', async () => {
+      if (dirty) return toast(tr('Enregistrez d\'abord vos modifications (💾).'));
+      await call(H.api, 'POST', '/apply', { planId: p.id }); toast(tr('Programme réappliqué ✔')); setTimeout(refreshStatus, 1000);
+    });
     onAct('addPeriod', () => { p.periods.push(newPeriod(isBlind(p), '18:00', '20:00')); setDirty(true); renderPlan(p); });
-    onAct('savePlan', () => save().catch(e => toast('Erreur : ' + (e.message || e))));
-    onAct('delPlan', () => askConfirm(`Supprimer « ${p.name} » du planificateur ? L'appareil ne sera plus programmé.`, async () => {
+    onAct('savePlan', () => save());
+    onAct('delPlan', () => askConfirm(tr('Supprimer « {name} » du planificateur ? L\'appareil ne sera plus programmé.', { name: p.name }), async () => {
       plans = plans.filter(x => x !== p); active = plans[0] ? plans[0].id : '__add';
       render();
-      await save(); // deletion is saved immediately
+      await save();
     }));
     const nameInput = C.querySelector('[data-act="name"]');
     nameInput.oninput = () => { p.name = nameInput.value; setDirty(true); };
     nameInput.onchange = () => { p.name = nameInput.value.trim() || p.name; nameInput.value = p.name; renderTabs(); };
-    // period of validity
-    const SP = { ...PRESETS, custom: p.season || { from: '06-01', to: '09-30' }, all: null };
-    C.querySelectorAll('[data-sp]').forEach(ch => ch.onclick = () => { p.season = SP[ch.dataset.sp] && { ...SP[ch.dataset.sp] }; setDirty(true); renderPlan(p); renderTabs(); });
+
+    C.querySelectorAll('[data-sp]').forEach(ch => ch.onclick = () => {
+      const k = ch.dataset.sp, cur = seasonOf(p);
+      if (k === 'all') p.season = null;
+      else if (k === 'custom') p.season = cur ? { from: cur.from, to: cur.to } : { from: '06-01', to: '09-30' };
+      else p.season = { preset: k, ...SEASONS[k] };
+      setDirty(true); renderPlan(p); renderTabs();
+    });
     C.querySelectorAll('[data-season]').forEach(sel => sel.onchange = () => {
       const g = k => C.querySelector(`[data-season="${k}"]`).value.padStart(2, '0');
       p.season = { from: `${g('from-m')}-${g('from-d')}`, to: `${g('to-m')}-${g('to-d')}` };
-      setDirty(true); C.querySelector('#seasonCard .muted').textContent = `Ce programme ne s'applique que ${seasonText(p.season)} (chaque année).`;
+      setDirty(true); $('seasonTxt').textContent = seasonSentence(p.season);
       $('conflict').innerHTML = conflictHtml(p);
     });
 
     C.querySelectorAll('.period').forEach(card => {
-      const r = p.periods[+card.dataset.i];
+      const i = +card.dataset.i, r = p.periods[i];
       card.querySelectorAll('[data-day]').forEach(chip => chip.onclick = () => {
         const d = +chip.dataset.day;
         r.days = r.days.includes(d) ? r.days.filter(x => x !== d) : [...r.days, d].sort((a, b) => a - b);
-        chip.classList.toggle('on', r.days.includes(d)); setDirty(true); refreshTimeline(p);
+        setDirty(true); renderPlan(p);
       });
       card.querySelectorAll('[data-preset]').forEach(chip => chip.onclick = () => {
         r.days = { week: [0, 1, 2, 3, 4], we: [5, 6], all: [0, 1, 2, 3, 4, 5, 6] }[chip.dataset.preset];
-        card.querySelectorAll('[data-day]').forEach(c => c.classList.toggle('on', r.days.includes(+c.dataset.day)));
-        setDirty(true); refreshTimeline(p);
+        setDirty(true); renderPlan(p);
       });
       card.querySelectorAll('input[type=time]').forEach(inp => {
         const upd = () => { if (toMin(inp.value) === null) return; r[inp.dataset.f] = inp.value.slice(0, 5);
           card.querySelector('[data-f="hint"]').textContent = hint(r);
-          card.querySelectorAll('[data-when]').forEach(w => { w.textContent = 'À ' + (w.dataset.when === 'startAction' ? r.start : r.end); });
+          card.querySelectorAll('[data-when]').forEach(w => { w.textContent = tr('À {time}', { time: w.dataset.when === 'startAction' ? r.start : r.end }); });
           setDirty(true); refreshTimeline(p); };
         inp.oninput = upd; inp.onchange = upd;
       });
       card.querySelectorAll('.act').forEach(box => {
         const key = box.dataset.key;
-        const rerender = () => { setDirty(true); renderPlan(p); };
         box.querySelectorAll('[data-type]').forEach(chip => chip.onclick = () => {
           const t = chip.dataset.type;
           if (key === 'level') r.level = t === 'pct' ? (r.level || 60) : null;
           else r[key] = { type: t, value: t === 'position' || t === 'tilt' ? (r[key].value == null ? 50 : r[key].value) : null };
-          rerender();
+          setDirty(true); renderPlan(p);
         });
-        const sl = box.querySelector('[data-slider]');
-        if (sl) sl.oninput = () => {
-          const v = +sl.value; box.querySelector('[data-out]').textContent = pctText(v, sl.dataset.kind);
+        box.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
+          const out = box.querySelector('[data-out]');
+          const min = key === 'level' ? 5 : 0;
+          const cur = key === 'level' ? r.level : r[key].value;
+          const v = Math.max(min, Math.min(100, (cur == null ? 50 : cur) + Number(b.dataset.step)));
           if (key === 'level') r.level = v; else r[key].value = v;
+          out.textContent = pctText(v, out.dataset.kind);
           setDirty(true); refreshTimeline(p);
-        };
+        });
       });
-      setDirty(dirty);
-      card.querySelector('[data-act="savePeriod"]').onclick = () => save().catch(e => toast('Erreur : ' + (e.message || e)));
-      card.querySelector('[data-act="del"]').onclick = () => { p.periods.splice(+card.dataset.i, 1); setDirty(true); renderPlan(p); };
+      card.querySelector('[data-act="savePeriod"]').onclick = () => save();
+      card.querySelector('[data-act="dup"]').onclick = () => {
+        p.periods.splice(i + 1, 0, { ...JSON.parse(JSON.stringify(r)), id: uid('r') }); setDirty(true); renderPlan(p);
+      };
+      card.querySelector('[data-act="del"]').onclick = () => { p.periods.splice(i, 1); setDirty(true); renderPlan(p); };
     });
   }
 
-  function renderHistory() {
+  // ------------------------------------------------------------------ settings tab
+  function renderSettings() {
+    const users = (status && status.users) || [];
     const h = (status && status.history) || [];
-    $('history').innerHTML = h.length ? `<table>${h.map(x => `<tr>
-      <td>${new Date(x.t).toLocaleString('fr-FR', { weekday: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
-      <td>${esc(x.device)}</td><td><span class="pill ${x.on ? 'on' : ''}">${esc(x.label || (x.on ? 'ON' : 'OFF'))}</span></td>
-      <td class="muted">${esc(x.reason)}</td><td>${x.ok ? '✅' : `<span class="err">❌ ${esc(x.error)}</span>`}</td></tr>`).join('')}</table>`
-      : '<div class="muted">Aucune commutation pour l\'instant.</div>';
+    const pz = (status && status.pause) || {};
+    $('view').innerHTML = `
+      <div class="card">
+        <div class="pname" style="font-size:15px">🏠 ${tr('Présence')}</div>
+        <div class="muted" style="margin-top:6px">${tr('En mode <b>Automatique</b>, Global Scheduler considère que la maison est vide quand tous les utilisateurs Homey sont absents (localisation de leur téléphone). Les modes <b>Présent</b> et <b>Absent</b> forcent l\'état, par exemple depuis un Flow (carte « Choisir le mode de présence »).')}</div>
+        <div class="label" style="margin-top:12px">${tr('Utilisateurs Homey')}</div>
+        ${users.length ? users.map(u => `<div class="row" style="padding:4px 0"><span>${u.present ? '🟢' : '⚪'}</span><span class="grow">${esc(u.name)}</span>
+          <span class="muted">${tr(u.present ? 'à la maison' : 'absent')}</span></div>`).join('')
+          : `<div class="muted">${tr('Aucun utilisateur avec la présence activée : la maison est considérée comme occupée en mode Automatique.')}</div>`}
+        <div class="muted" style="margin-top:8px">${tr('Chaque programme a son propre réglage « Personne à la maison » dans l\'onglet Programmes.')}</div>
+      </div>
+
+      <div class="card" id="seasonsCard">
+        <div class="pname" style="font-size:15px">🗓 ${tr('Saisons')}</div>
+        <div class="muted" style="margin-top:6px">${tr('Dates utilisées par les boutons Printemps, Été, Automne et Hiver de la période de validité. Modifier une saison met à jour tous les programmes qui l\'utilisent (les programmes réglés sur « Dates… » ne changent pas).')}</div>
+        ${SEASON_KEYS.map(k => { const n = plans.filter(p => p.season && p.season.preset === k).length;
+          return `<div style="margin-top:12px"><div class="row"><b style="min-width:110px">${SEASON_INFO[k].icon} ${seasonLabel(k)}</b>
+            ${n ? `<span class="badge">${plural(n, '{n} programme', '{n} programmes')}</span>` : ''}</div>
+            <div class="row" style="margin-top:6px"><span>${tr('Du')}</span>${mdSelect(`${k}-from`, (seasonsDraft || SEASONS)[k].from)}<span>${tr('au')}</span>${mdSelect(`${k}-to`, (seasonsDraft || SEASONS)[k].to)}</div></div>`; }).join('')}
+        <div id="seasonsWarn"></div>
+        <div class="row" style="margin-top:14px;justify-content:flex-end">
+          <span class="btn" id="seasonsReset">${tr('Valeurs par défaut')}</span><span class="btn hot" id="seasonsSave">✔ ${tr('Enregistrer les saisons')}${seasonsDraft ? ` <span class="badge" style="background:#FACC15;color:#1F2328">${tr('non enregistré')}</span>` : ''}</span></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="flex-wrap:nowrap"><div class="grow"><b>🏖️ ${tr('Vacances')}</b>
+          <div class="muted">${tr('Aucun appareil n\'est commandé. Au retour, chaque appareil retrouve l\'état prévu.')}</div></div>
+          <div class="sw ${pz.paused ? 'on' : ''}" id="pausedSw"></div></div>
+        <div class="row" style="margin-top:10px"><span>${tr('Jusqu\'au')}</span><input type="date" id="pauseUntil" value="${pz.until ? pz.until.slice(0, 10) : ''}">
+          <span class="btn hot" id="pauseSave">${tr('Appliquer')}</span></div>
+      </div>
+
+      <details class="card" open><summary>📋 ${tr('Journal des commandes')}</summary>
+        <div style="margin-top:8px">${h.length ? `<table>${h.map(x => `<tr>
+          <td>${new Date(x.t).toLocaleString(LOCALE, { weekday: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
+          <td>${esc(x.device)}</td><td><span class="pill ${x.on ? 'on' : ''}">${esc(x.label || (x.on ? 'ON' : 'OFF'))}</span></td>
+          <td class="muted">${esc(reasonText(x.reason))}</td><td>${x.ok ? '✅' : `<span class="err">❌ ${esc(x.error)}</span>`}</td></tr>`).join('')}</table>`
+          : `<div class="muted">${tr('Aucune commande pour l\'instant.')}</div>`}</div>
+      </details>
+
+      <div class="card">
+        <div class="pname" style="font-size:15px">ℹ️ ${tr('Informations')}</div>
+        <div class="muted" style="margin-top:6px">${status ? tr('Heure de Homey : {when}', { when: `${DAY_NAMES[status.now.day]} ${status.now.time} (${esc(status.timezone)})` }) : ''}<br>
+          ${status && status.lastTick ? tr('Dernière vérification : {time}', { time: new Date(status.lastTick).toLocaleTimeString(LOCALE) }) : ''}</div>
+      </div>`;
+    bindSeasons();
+    $('pausedSw').onclick = () => { $('pausedSw').classList.toggle('on'); pauseEditing = true; };
+    $('pauseUntil').oninput = () => { pauseEditing = true; };
+    $('pauseSave').onclick = async () => {
+      const paused = $('pausedSw').classList.contains('on'), d = $('pauseUntil').value;
+      pauseEditing = false;
+      await call(H.set, 'pause', { paused, until: paused && d ? new Date(d + 'T00:00:00').toISOString() : null });
+      toast(tr(paused ? 'Mode vacances activé' : 'Mode vacances arrêté')); setTimeout(refreshStatus, 1000);
+    };
   }
 
+  const REASONS = { start: 'démarrage', 'démarrage': 'démarrage', schedule: 'programme', programme: 'programme', away: 'absence',
+    absence: 'absence', manual: 'manuel', manuel: 'manuel', test: 'test' };
+  const reasonText = r => (REASONS[r] ? tr(REASONS[r]) : r);
+
+  function readSeasonsForm() {
+    const C = $('seasonsCard'), g = k => C.querySelector(`[data-season="${k}"]`).value.padStart(2, '0');
+    return Object.fromEntries(SEASON_KEYS.map(k => [k, { from: `${g(`${k}-from-m`)}-${g(`${k}-from-d`)}`, to: `${g(`${k}-to-m`)}-${g(`${k}-to-d`)}` }]));
+  }
+  function seasonsWarning(ss) { // days covered by no season / by two seasons (information only)
+    const count = {};
+    SEASON_KEYS.forEach(k => seasonDays(ss[k]).forEach(v => { count[v] = (count[v] || 0) + 1; }));
+    const all = [...seasonDays(null)].filter(v => (v % 100) <= [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][Math.floor(v / 100) - 1]);
+    const gaps = all.filter(v => !count[v]).length, overlaps = all.filter(v => count[v] > 1).length;
+    const msg = [gaps ? plural(gaps, '{n} jour de l\'année n\'est dans aucune saison', '{n} jours de l\'année ne sont dans aucune saison') : '',
+      overlaps ? plural(overlaps, '{n} jour est dans deux saisons à la fois', '{n} jours sont dans deux saisons à la fois') : ''].filter(Boolean).join(tr(' et '));
+    return msg ? `<div class="warn">ℹ️ ${msg}. ${tr('C\'est possible, mais vérifiez que c\'est voulu.')}</div>` : '';
+  }
+  function bindSeasons() {
+    const C = $('seasonsCard');
+    const upd = () => { $('seasonsWarn').innerHTML = seasonsWarning(readSeasonsForm()); };
+    C.querySelectorAll('[data-season]').forEach(sel => { sel.onchange = () => {
+      const first = !seasonsDraft;
+      seasonsDraft = readSeasonsForm(); upd();
+      if (first) renderSettings(); // show the "non enregistré" mark
+    }; });
+    upd();
+    $('seasonsReset').onclick = () => {
+      seasonsDraft = JSON.parse(JSON.stringify(DEFAULT_SEASONS)); renderSettings();
+      toast(tr('Valeurs par défaut affichées : cliquez sur « Enregistrer les saisons » pour les garder.'));
+    };
+    $('seasonsSave').onclick = async () => {
+      if (dirty) return toast(tr('Enregistrez d\'abord vos modifications de programmes (💾).'));
+      try {
+        const ss = readSeasonsForm();
+        await call(H.set, 'seasons', ss);
+        SEASONS = ss; seasonsDraft = null;
+        let changed = false;
+        for (const p of plans) if (p.season && p.season.preset) {
+          const s2 = SEASONS[p.season.preset];
+          if (p.season.from !== s2.from || p.season.to !== s2.to) { p.season = { preset: p.season.preset, ...s2 }; changed = true; }
+        }
+        if (changed) await call(H.set, 'plans', plans);
+        toast(tr('Saisons enregistrées ✔')); renderSettings(); setTimeout(refreshStatus, 1200);
+      } catch (e) { toast(tr('Erreur : {msg}', { msg: e.message || e })); }
+    };
+  }
+
+  // ------------------------------------------------------------------ shell
   function render() {
-    if (!active || (active !== '__add' && !plan())) active = plans[0] ? plans[0].id : '__add';
-    renderTabs();
-    if (active === '__add') renderAdd(); else renderPlan(plan());
-    renderHistory();
-  }
-
-  function renderStatus() {
-    if (!status) return;
-    $('clock').textContent = `Heure de Homey : ${DAY_NAMES[status.now.day]} ${status.now.time} (${status.timezone})`;
-    $('pauseState').innerHTML = status.paused ? '<span class="pill pause">EN PAUSE</span>' : '';
-    $('pausedSw').classList.toggle('on', !!(status.pause && status.pause.paused));
-    $('pauseUntil').value = status.pause && status.pause.until ? status.pause.until.slice(0, 10) : '';
+    document.querySelectorAll('#seg [data-view]').forEach(el => el.classList.toggle('on', el.dataset.view === view));
     const g = $('globalErr');
-    g.style.display = status.lastError ? 'block' : 'none';
-    g.innerHTML = status.lastError ? `<span class="err">⚠️ ${esc(status.lastError)}</span>` : '';
+    g.style.display = status && status.lastError ? 'block' : 'none';
+    g.textContent = status && status.lastError ? `⚠️ ${status.lastError}` : '';
+    if (view === 'overview') renderOverview();
+    else if (view === 'programmes') {
+      if (active !== '__add' && plan() && devFilter && !plan().devices.includes(devFilter)) {
+        const vis = visiblePlans(); active = vis[0] ? vis[0].id : null;
+      }
+      if (!active || (active !== '__add' && !plan())) { const vis = visiblePlans(); active = vis[0] ? vis[0].id : plans[0] ? plans[0].id : '__add'; }
+      renderProgrammes();
+    } else renderSettings();
+    setDirty(dirty);
   }
 
-  // ------------------------------------------------------------------ actions
-  async function refreshStatus(full) {
+  async function refreshStatus() {
     try { status = await call(H.api, 'GET', '/status', null); } catch (e) { status = null; }
-    renderStatus();
-    if (full) render();
-    else { renderTabs(); renderHistory(); if (plan()) refreshTimeline(plan()); }
+    // Do not re-render the programme editor while the user is typing in it
+    if (view === 'programmes' && dirty) { renderTabs(); return; }
+    if (view === 'programmes' && document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    // Same in Réglages: never overwrite season dates or holiday settings that are not saved yet
+    if (view === 'settings' && (seasonsDraft || pauseEditing || (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)))) return;
+    render();
   }
 
   async function test(p, action) {
     for (const id of p.devices) {
       const r = await call(H.api, 'POST', '/test', { deviceId: id, action, invert: !!p.invert });
-      toast(r.ok ? `${actionLabel(action)} ✔` : `Erreur : ${r.error}`);
+      toast(r.ok ? `${actionLabel(action)} ✔` : tr('Erreur : {msg}', { msg: r.error }));
     }
-    setTimeout(() => refreshStatus(false), 500);
+    setTimeout(refreshStatus, 600);
   }
 
   async function save() {
-    const seen = new Set();
-    for (const p of plans) {
-      const n = p.name.trim().toLowerCase();
-      if (!n) { active = p.id; render(); return toast('Chaque programme doit avoir un nom.'); }
-      if (seen.has(n)) { active = p.id; render(); return toast(`Deux programmes s'appellent « ${p.name} » : changez l'un des noms.`); }
-      seen.add(n);
-    }
-    for (const p of plans) for (const r of p.periods) {
-      if (!r.days.length) { active = p.id; render(); return toast(`« ${p.name} » : une plage n'a aucun jour sélectionné.`); }
-    }
-    await call(H.set, 'plans', plans);
-    setDirty(false); toast('Enregistré et appliqué ✔');
-    setTimeout(() => refreshStatus(false), 1200);
+    try {
+      const seen = new Set();
+      for (const p of plans) {
+        const n = p.name.trim().toLowerCase();
+        if (!n) { view = 'programmes'; active = p.id; render(); return toast(tr('Chaque programme doit avoir un nom.')); }
+        if (seen.has(n)) { view = 'programmes'; active = p.id; render(); return toast(tr('Deux programmes s\'appellent « {name} » : changez l\'un des noms.', { name: p.name })); }
+        seen.add(n);
+      }
+      for (const p of plans) for (const r of p.periods) {
+        if (!r.days.length) { view = 'programmes'; active = p.id; render(); return toast(tr('« {name} » : une plage n\'a aucun jour sélectionné.', { name: p.name })); }
+      }
+      await call(H.set, 'plans', plans);
+      setDirty(false); toast(tr('Enregistré et appliqué ✔'));
+      setTimeout(refreshStatus, 1200);
+    } catch (e) { toast(tr('Erreur : {msg}', { msg: e.message || e })); }
   }
 
   async function onHomeyReady(Homey) {
     H = Homey;
+    // Language of the Homey user: locales/<lang>.json holds "settings.lang"; any language other than French -> English
+    try { setLang(typeof H.__ === 'function' ? H.__('settings.lang') : 'fr'); } catch (e) { setLang('en'); }
     try {
       const stored = (await call(H.get, 'plans')) || [];
-      // The app migrates old formats at start-up; ignore plans without periods here.
       plans = stored.filter(p => Array.isArray(p.periods)).map(p => ({ ...p, kind: p.kind === 'blind' ? 'blind' : 'switch',
+        away: p.away || defaultAway(p.kind === 'blind'),
         periods: p.periods.map(r => ({ level: null, startAction: { type: 'up', value: null }, endAction: { type: 'none', value: null }, ...r })) }));
       devices = await call(H.api, 'GET', '/devices', null);
-    } catch (e) { toast('Erreur de chargement : ' + (e.message || e)); }
-    await refreshStatus(true);
-
-    $('saveBtn').onclick = () => save().catch(e => toast('Erreur : ' + (e.message || e)));
-    $('applyBtn').onclick = async () => {
-      if (dirty) return toast('Enregistrez d\'abord (💾).');
-      await call(H.api, 'POST', '/apply', {}); toast('Programmes réappliqués ✔');
-      setTimeout(() => refreshStatus(false), 1200);
-    };
-    $('pausedSw').onclick = () => $('pausedSw').classList.toggle('on');
-    $('pauseSave').onclick = async () => {
-      const paused = $('pausedSw').classList.contains('on'); const d = $('pauseUntil').value;
-      await call(H.set, 'pause', { paused, until: paused && d ? new Date(d + 'T00:00:00').toISOString() : null });
-      toast(paused ? 'Planificateur en pause' : 'Planificateur réactivé'); setTimeout(() => refreshStatus(false), 1000);
-    };
-    $('tabLeft').onclick = () => $('tabs').scrollBy({ left: -$('tabs').clientWidth * 0.7 });
-    $('tabRight').onclick = () => $('tabs').scrollBy({ left: $('tabs').clientWidth * 0.7 });
-    $('tabs').addEventListener('scroll', () => updateArrows());
+      SEASONS = normSeasons(await call(H.get, 'seasons'));
+    } catch (e) { toast(tr('Erreur de chargement : {msg}', { msg: e.message || e })); }
+    try { status = await call(H.api, 'GET', '/status', null); } catch (e) { status = null; }
+    document.querySelectorAll('#seg [data-view]').forEach(el => el.onclick = () => {
+      if (el.dataset.view === view) return;
+      view = el.dataset.view; render(); window.scrollTo(0, 0);
+    });
+    $('saveBtn').onclick = () => save();
     window.addEventListener('resize', updateArrows);
-    $('addDevBtn').onclick = () => { active = '__add'; render(); };
-    setInterval(() => refreshStatus(false), 30000);
+    render();
+    setInterval(refreshStatus, 30000);
     Homey.ready();
   }
 </script>

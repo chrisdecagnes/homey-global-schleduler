@@ -7,7 +7,12 @@
     "switched": "Programme « __plan__ » : __state__"
   },
   "error": {
-    "plan_not_found": "Programme introuvable"
+    "plan_not_found": "Programme introuvable",
+    "no_tilt": "__name__ : pas de réglage d'inclinaison des lames",
+    "no_position": "__name__ : pas de réglage de position en % (seulement ouvert / fermé)",
+    "not_blind": "__name__ n'est pas un store / volet",
+    "no_onoff": "__name__ n'a pas de commande ON/OFF",
+    "timezone": "Fuseau horaire invalide, UTC utilisé (__message__)"
   },
   "widget": {
     "title": "Programmes",
@@ -29,6 +34,15 @@
     "d3": "jeu.",
     "d4": "ven.",
     "d5": "sam.",
-    "d6": "dim."
+    "d6": "dim.",
+    "awaySuspended": "Absence : suspendu",
+    "nobodyHome": "Personne à la maison",
+    "allDevices": "Tous les appareils",
+    "noneDevice": "Aucun programme pour cet appareil.",
+    "schedulesOne": "__n__ programme",
+    "schedulesMany": "__n__ programmes"
+  },
+  "settings": {
+    "lang": "fr"
   }
 }

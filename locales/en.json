@@ -7,7 +7,12 @@
     "switched": "Schedule \"__plan__\": __state__"
   },
   "error": {
-    "plan_not_found": "Schedule not found"
+    "plan_not_found": "Schedule not found",
+    "no_tilt": "__name__: no slat tilt control",
+    "no_position": "__name__: no position control in % (only open / closed)",
+    "not_blind": "__name__ is not a blind / shutter",
+    "no_onoff": "__name__ has no on/off control",
+    "timezone": "Invalid time zone, UTC used (__message__)"
   },
   "widget": {
     "title": "Schedules",
@@ -29,6 +34,15 @@
     "d3": "Thu",
     "d4": "Fri",
     "d5": "Sat",
-    "d6": "Sun"
+    "d6": "Sun",
+    "awaySuspended": "Nobody home: suspended",
+    "nobodyHome": "Nobody home",
+    "allDevices": "All devices",
+    "noneDevice": "No schedule for this device.",
+    "schedulesOne": "__n__ schedule",
+    "schedulesMany": "__n__ schedules"
+  },
+  "settings": {
+    "lang": "en"
   }
 }

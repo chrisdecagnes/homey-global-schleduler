@@ -3,18 +3,20 @@
 const Homey = require('homey');
 const { HomeyAPI } = require('homey-api');
 const {
-  planState, planNext, normalizePlans, inSeason, formatMinutes, getLocalTime, actionLabel, actionIsOn,
+  planState, planNext, normalizePlans, inSeason, awayAction, formatMinutes, getLocalTime, actionLabel, actionIsOn,
+  resolveSeason,
 } = require('./lib/schedule');
 
 const BLIND_CAPS = ['windowcoverings_set', 'windowcoverings_state', 'windowcoverings_tilt_set', 'windowcoverings_closed'];
-// Homey device classes of window coverings -> French label shown in the settings page
-const COVER_CLASSES = {
-  windowcoverings: 'volet roulant', blinds: 'store', sunshade: 'store banne', curtain: 'rideau',
-};
+// Homey device classes of window coverings (the settings page shows a translated label)
+const COVER_CLASSES = ['windowcoverings', 'blinds', 'sunshade', 'curtain'];
 
 const SETTING_PLANS = 'plans';
 const SETTING_PAUSE = 'pause'; // { paused: bool, until: ISO string | null }
 const SETTING_HISTORY = 'history';
+const SETTING_MODE = 'mode'; // 'auto' (Homey presence) | 'home' | 'away'
+const SETTING_SEASONS = 'seasons'; // { printemps|ete|automne|hiver: { from: 'MM-DD', to: 'MM-DD' } }
+const AWAY_KEY = 'away';
 const HISTORY_MAX = 40;
 
 class GlobalSchedulerApp extends Homey.App {
@@ -40,15 +42,18 @@ class GlobalSchedulerApp extends Homey.App {
     this.homey.settings.on('set', key => {
       if (key === SETTING_PLANS) this.serial(() => this.onPlansChanged());
       if (key === SETTING_PAUSE) this.serial(() => this.onPauseChanged());
-      if ([SETTING_PLANS, SETTING_PAUSE, SETTING_HISTORY].includes(key)) this.notifyWidgets();
+      if (key === SETTING_MODE) this.serial(() => this.tick());
+      if (key === SETTING_SEASONS) this.serial(() => this.onPlansChanged());
+      if ([SETTING_PLANS, SETTING_PAUSE, SETTING_HISTORY, SETTING_MODE, SETTING_SEASONS].includes(key)) this.notifyWidgets();
     });
 
     await this.serial(async () => {
+      const home = await this.isHome();
       for (const plan of this.getPlans()) {
         this.planHashes.set(plan.id, JSON.stringify(plan));
         if (!plan.enabled || !inSeason(plan, new Date(), this.tz())) continue;
-        const st = this.state(plan);
-        if (plan.applyOnStart && !this.isPaused()) await this.applyState(plan, st, 'démarrage');
+        const st = this.desired(plan, new Date(), home);
+        if (plan.applyOnStart && !this.isPaused()) await this.applyState(plan, st, 'start');
         else this.lastKeys.set(plan.id, st.key);
       }
     });
@@ -79,8 +84,17 @@ class GlobalSchedulerApp extends Homey.App {
       getLocalTime(new Date(), tz); // throws if the zone is unknown to Intl
       return tz;
     } catch (err) {
-      this.lastError = `Fuseau horaire invalide, UTC utilisé (${err.message})`;
+      this.lastError = this.homey.__('error.timezone', { message: err.message });
       return 'UTC';
+    }
+  }
+
+  /** 'fr' or 'en' (labels of actions in history, status and widget). */
+  lang() {
+    try {
+      return this.homey.i18n.getLanguage() === 'fr' ? 'fr' : 'en';
+    } catch (err) {
+      return 'en';
     }
   }
 
@@ -88,8 +102,55 @@ class GlobalSchedulerApp extends Homey.App {
     return planState(plan, date, this.tz());
   }
 
+  /** Desired state taking presence into account: { action, key, away }. */
+  desired(plan, date, home) {
+    if (plan.away && plan.away.enabled && !home) return { action: awayAction(plan), key: AWAY_KEY, away: true };
+    return { ...this.state(plan, date), away: false };
+  }
+
+  getMode() {
+    const m = this.homey.settings.get(SETTING_MODE);
+    return ['auto', 'home', 'away'].includes(m) ? m : 'auto';
+  }
+
+  /** Users known to Homey and whether they are home (Homey presence). */
+  async getUsers() {
+    try {
+      const users = await this.api.users.getUsers();
+      return Object.values(users || {})
+        .filter(u => u && typeof u.present === 'boolean')
+        .map(u => ({ name: u.name, present: u.present }));
+    } catch (err) {
+      this.error('users', err.message || err);
+      return [];
+    }
+  }
+
+  /**
+   * Is somebody home? Mode 'home' / 'away' forces the answer; in 'auto' mode Homey presence is used
+   * (nobody home = every user with presence information is away; no information = considered home).
+   */
+  async isHome() {
+    const mode = this.getMode();
+    let home = true;
+    if (mode === 'away') home = false;
+    else if (mode === 'auto') {
+      const users = await this.getUsers();
+      home = users.length === 0 || users.some(u => u.present);
+    }
+    if (this.lastHome !== undefined && this.lastHome !== home) {
+      this.log(home ? 'Somebody is home' : 'Nobody is home');
+      this.notifyWidgets();
+    }
+    this.lastHome = home;
+    return home;
+  }
+
+  /** Plans, with the dates of named seasons (printemps, été…) taken from the settings. */
   getPlans() {
-    return normalizePlans(this.homey.settings.get(SETTING_PLANS) || []);
+    const seasons = this.homey.settings.get(SETTING_SEASONS);
+    return normalizePlans(this.homey.settings.get(SETTING_PLANS) || [])
+      .map(p => (p.season && p.season.preset ? { ...p, season: resolveSeason(p.season, seasons) } : p));
   }
 
   savePlans(plans) {
@@ -144,14 +205,15 @@ class GlobalSchedulerApp extends Homey.App {
     }
     if (this.isPaused()) return;
 
+    const home = await this.isHome();
     for (const plan of this.getPlans()) {
       if (!plan.enabled) continue;
       if (!inSeason(plan, date, this.tz())) {
         this.lastKeys.delete(plan.id); // re-applied as soon as its season starts
         continue;
       }
-      const st = this.state(plan, date);
-      if (this.lastKeys.get(plan.id) !== st.key) await this.applyState(plan, st, 'programme');
+      const st = this.desired(plan, date, home);
+      if (this.lastKeys.get(plan.id) !== st.key) await this.applyState(plan, st, st.away ? 'away' : 'schedule');
     }
   }
 
@@ -159,9 +221,10 @@ class GlobalSchedulerApp extends Homey.App {
   async applyNow(planId = null) {
     return this.serial(async () => {
       if (this.isPaused()) return;
+      const home = await this.isHome();
       for (const plan of this.getPlans()) {
         if (!plan.enabled || (planId && plan.id !== planId) || !inSeason(plan, new Date(), this.tz())) continue;
-        await this.applyState(plan, this.state(plan), 'manuel');
+        await this.applyState(plan, this.desired(plan, new Date(), home), 'manual');
       }
     });
   }
@@ -178,7 +241,7 @@ class GlobalSchedulerApp extends Homey.App {
     if (action.blind) {
       const { blind, value } = action;
       if (blind === 'tilt') {
-        if (!caps.includes('windowcoverings_tilt_set')) throw new Error(`${device.name} : pas de réglage d'inclinaison des lames`);
+        if (!caps.includes('windowcoverings_tilt_set')) throw new Error(this.homey.__('error.no_tilt', { name: device.name }));
         await set('windowcoverings_tilt_set', value / 100);
       } else if (blind === 'position') {
         // 100 % = fully open (max light), 0 % = closed
@@ -190,7 +253,7 @@ class GlobalSchedulerApp extends Homey.App {
         } else if (caps.includes('windowcoverings_closed') && (value === 0 || value === 100)) {
           await set('windowcoverings_closed', value === 0);
         } else {
-          throw new Error(`${device.name} : pas de réglage de position en % (seulement ouvert / fermé)`);
+          throw new Error(this.homey.__('error.no_position', { name: device.name }));
         }
       } else if (caps.includes('windowcoverings_state')) {
         await set('windowcoverings_state', blind); // 'up' | 'down'
@@ -201,14 +264,14 @@ class GlobalSchedulerApp extends Homey.App {
       } else if (caps.includes('windowcoverings_closed')) {
         await set('windowcoverings_closed', blind === 'down'); // true = closed
       } else {
-        throw new Error(`${device.name} n'est pas un store / volet`);
+        throw new Error(this.homey.__('error.not_blind', { name: device.name }));
       }
       return device;
     }
 
     const hasOnOff = caps.includes('onoff');
     const hasDim = caps.includes('dim');
-    if (!hasOnOff && !hasDim) throw new Error(`${device.name} n'a pas de commande ON/OFF`);
+    if (!hasOnOff && !hasDim) throw new Error(this.homey.__('error.no_onoff', { name: device.name }));
     if (action.on) {
       if (hasOnOff) await set('onoff', true);
       if (action.level && hasDim) await set('dim', action.level / 100);
@@ -226,7 +289,7 @@ class GlobalSchedulerApp extends Homey.App {
     const { action } = st;
     if (!action) return; // blind plan without any event
     const value = actionIsOn(action);
-    const label = actionLabel(action);
+    const label = actionLabel(action, this.lang());
     this.log(`[${plan.name}] ${label} (${reason})`);
 
     for (const deviceId of plan.devices) {
@@ -322,6 +385,28 @@ class GlobalSchedulerApp extends Homey.App {
     });
 
     this.homey.flow.getConditionCard('scheduler_paused').registerRunListener(async () => this.isPaused());
+
+    // Dashboard widget: choose the device whose schedules are shown
+    try {
+      this.homey.dashboards.getWidget('programmes').registerSettingAutocompleteListener('device', async query => {
+        const q = String(query || '').toLowerCase();
+        const plans = this.getPlans();
+        const devices = await this.apiGetDevices();
+        const used = devices.filter(d => plans.some(p => p.devices.includes(d.id)));
+        return [{ id: '', name: this.homey.__('widget.allDevices') }]
+          .concat(used.map(d => {
+            const n = plans.filter(p => p.devices.includes(d.id)).length;
+            return { id: d.id, name: d.name, description: `${d.zone ? `${d.zone} · ` : ''}${this.homey.__(n > 1 ? 'widget.schedulesMany' : 'widget.schedulesOne', { n })}` };
+          }))
+          .filter(x => !q || `${x.name} ${x.description || ''}`.toLowerCase().includes(q));
+      });
+    } catch (err) {
+      this.error('widget autocomplete', err.message || err);
+    }
+
+    this.homey.flow.getActionCard('set_mode')
+      .registerRunListener(async args => this.homey.settings.set(SETTING_MODE, args.mode));
+    this.homey.flow.getConditionCard('somebody_home').registerRunListener(async () => this.isHome());
   }
 
   // ---------------------------------------------------------------- settings page API
@@ -333,7 +418,8 @@ class GlobalSchedulerApp extends Homey.App {
         && (d.capabilities.includes('onoff') || d.capabilities.includes('dim') || d.capabilities.some(c => BLIND_CAPS.includes(c))))
       .map(d => {
         const caps = d.capabilities;
-        const coverClass = COVER_CLASSES[d.virtualClass || d.class] || null;
+        const cls = d.virtualClass || d.class;
+        const coverClass = COVER_CLASSES.includes(cls) ? cls : null;
         const hasBlindCaps = caps.some(c => BLIND_CAPS.includes(c));
         // A covering whose position is exposed as `dim` (Fibaro Roller Shutter...) is a blind, not a light
         const blind = hasBlindCaps || (!!coverClass && caps.includes('dim'));
@@ -348,7 +434,7 @@ class GlobalSchedulerApp extends Homey.App {
           blind,
           position: caps.includes('windowcoverings_set') || (blind && caps.includes('dim')),
           tilt: caps.includes('windowcoverings_tilt_set'),
-          cover: coverClass || (blind ? 'volet / store' : null),
+          cover: coverClass, // class key, translated by the settings page (null = generic blind)
         },
         };
       })
@@ -358,7 +444,7 @@ class GlobalSchedulerApp extends Homey.App {
   /** body: { deviceId, action } — or the older { deviceId, on } */
   async apiTestDevice({ deviceId, action, on, invert }) {
     const act = action && typeof action === 'object' ? action : { on: !!on, level: null };
-    const label = actionLabel(act);
+    const label = actionLabel(act, this.lang());
     try {
       const device = await this.applyToDevice(String(deviceId), act, { invert: !!invert });
       this.addHistory({ plan: '—', device: device.name, on: actionIsOn(act), label, reason: 'test', ok: true });
@@ -376,10 +462,23 @@ class GlobalSchedulerApp extends Homey.App {
   async widgetStatus() {
     const st = await this.apiGetStatus();
     const plans = this.getPlans();
+    let devices = {};
+    let zones = {};
+    try {
+      [devices, zones] = await Promise.all([this.api.devices.getDevices(), this.api.zones.getZones()]);
+    } catch (err) {
+      this.error('widget devices', err.message || err);
+    }
+    const devInfo = id => {
+      const d = devices[id];
+      return { id, name: d ? d.name : '?', zone: d && zones[d.zone] ? zones[d.zone].name : '' };
+    };
     return {
       paused: st.paused,
       pause: st.pause,
       now: st.now,
+      mode: st.mode,
+      home: st.home,
       plans: st.plans.map(s => {
         const p = plans.find(x => x.id === s.id);
         return {
@@ -388,6 +487,7 @@ class GlobalSchedulerApp extends Homey.App {
           kind: p.kind,
           dim: p.kind !== 'blind' && p.periods.some(r => r.level),
           season: p.season,
+          devices: p.devices.map(devInfo),
         };
       }),
     };
@@ -412,6 +512,7 @@ class GlobalSchedulerApp extends Homey.App {
     const date = new Date();
     const tz = this.tz();
     const local = getLocalTime(date, tz);
+    const home = await this.isHome();
     return {
       timezone: tz,
       now: { day: local.day, time: formatMinutes(local.minutes) },
@@ -419,6 +520,9 @@ class GlobalSchedulerApp extends Homey.App {
       lastError: this.lastError,
       paused: this.isPaused(),
       pause: this.getPause(),
+      mode: this.getMode(),
+      home,
+      users: await this.getUsers(),
       history: this.homey.settings.get(SETTING_HISTORY) || [],
       plans: this.getPlans().map(plan => {
         const cur = planState(plan, date, tz);
@@ -429,9 +533,10 @@ class GlobalSchedulerApp extends Homey.App {
           enabled: plan.enabled,
           inSeason: inSeason(plan, date, tz),
           on: actionIsOn(cur.action),
-          label: actionLabel(cur.action),
+          label: actionLabel(cur.action, this.lang()),
+          awayNow: !!(plan.away && plan.away.enabled && !home), // suspended because nobody is home
           next: next ? {
-            on: actionIsOn(next.action), label: actionLabel(next.action), day: nl.day, time: formatMinutes(nl.minutes),
+            on: actionIsOn(next.action), label: actionLabel(next.action, this.lang()), day: nl.day, time: formatMinutes(nl.minutes),
           } : null,
         };
       }),

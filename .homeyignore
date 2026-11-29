@@ -1,7 +1,17 @@
+# Files that are not part of the app published on the Homey App Store
+# - install helpers (installation from a computer)
+INSTALLER.bat
+installer.ps1
+LISEZMOI-INSTALLATION.txt
+# - development / GitHub files
 test/
 docs/
 .github/
 README.md
 CHANGELOG.md
 CONTRIBUTING.md
+.editorconfig
+.gitattributes
+.gitignore
+env.json
 *.zip

@@ -2,6 +2,26 @@
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet utilise le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [1.9.0]
+### Ajouté
+- Page de réglages en **anglais et en français**, affichée dans la langue de l'utilisateur Homey. Les libellés d'état (Haut / Up, Ouverture % / Open %…), les messages d'erreur et le journal des commandes suivent aussi la langue de Homey.
+- Filtre par appareil et tri (ordre de création, nom, appareil, actifs d'abord) dans les onglets Aperçu et Programmes.
+- Bouton ⧉ **Dupliquer** un programme (la copie est créée désactivée).
+- Interrupteur **ON/OFF** dans l'éditeur de programme ; un nouveau programme est créé désactivé.
+- Saisons **Printemps** et **Automne** ; dates des quatre saisons réglables dans Réglages › Saisons (les programmes qui utilisent une saison suivent ses dates).
+- Widget : filtre par appareil (menu dans le widget et réglage « Appareil affiché »).
+### Modifié
+- Saisons par défaut : saisons météorologiques (printemps 1er mars – 31 mai, été 1er juin – 31 août, automne 1er sept. – 30 nov., hiver 1er déc. – 29 févr.). Les programmes existants gardent leurs dates.
+- Les fichiers d'installation depuis un ordinateur (INSTALLER.bat, installer.ps1, LISEZMOI-INSTALLATION.txt) sont exclus du paquet publié (`.homeyignore`).
+### Corrigé
+- Les dates de saisons et le mode vacances en cours de saisie ne sont plus effacés par le rafraîchissement automatique de la page.
+
+## [1.8.0]
+### Ajouté
+- Nouvelle interface en trois onglets : Aperçu, Programmes, Réglages.
+- Modes de présence : Automatique (présence Homey), Présent, Absent, Vacances ; carte Flow « Choisir le mode de présence » et condition « Quelqu'un est à la maison ».
+- Option « Personne à la maison » par programme : suspendre le programme (et éteindre / monter / descendre l'appareil) quand la maison est vide.
+
 ## [1.7.0]
 ### Ajouté
 - Widget « Programmes » pour les tableaux de bord Homey : état actuel et prochain changement de chaque programme, interrupteur Actif, boutons Vacances / Reprendre et Réappliquer, mise à jour en temps réel.

@@ -23,7 +23,8 @@ Elle s'inspire du planificateur de l'application [Heating Control](https://homey
 
 - Chaque programme a son **onglet**, et un même appareil peut avoir **plusieurs programmes**, par exemple « Chauffe-eau été » et « Chauffe-eau hiver ».
 - Une **plage** se définit par des jours (L M M J V S D, ou les raccourcis Lun–Ven, Week-end et Tous les jours), une heure de début et une heure de fin. Une plage comme 22:00 → 02:00 se termine le lendemain.
-- La **période de validité** peut être toute l'année, l'été, l'hiver ou des dates au choix. Le passage d'un programme à l'autre se fait automatiquement.
+- La **période de validité** peut être toute l'année, le printemps, l'été, l'automne, l'hiver ou des dates au choix. Les dates des quatre saisons se règlent dans Réglages › Saisons. Le passage d'un programme à l'autre se fait automatiquement.
+- Un programme se **duplique** en un clic (⧉) et s'active ou se désactive avec son **interrupteur ON/OFF**. Un nouveau programme est créé désactivé.
 - Une **frise hebdomadaire** montre l'état prévu, avec un trait rouge à l'heure actuelle.
 
 ### Types d'appareils gérés
@@ -45,11 +46,15 @@ Seules les actions que l'appareil sait faire sont proposées. Une option « Inve
 - **Enregistrement :** un programme modifié est appliqué dès que vous l'enregistrez.
 - **Démarrage :** une option remet les appareils dans l'état prévu au redémarrage de Homey.
 - **Mode vacances / pause :** sans limite, jusqu'à une date ou pendant N jours. À la reprise, chaque appareil retrouve son état prévu.
+- **Présence :** mode Automatique (présence des utilisateurs Homey), Présent ou Absent. Chaque programme peut être suspendu quand personne n'est à la maison.
 - **Heure :** le fuseau horaire de Homey est utilisé, et le passage à l'heure d'été ou d'hiver est pris en compte.
 
 ### Interface
 
-- **Onglets :** des flèches ◀ ▶ les font défiler, et le bouton « ＋ Appareil » reste toujours visible.
+- **Trois onglets :** Aperçu (mode, état de chaque programme), Programmes (édition) et Réglages (présence, saisons, vacances, journal).
+- **Filtre et tri :** les programmes se filtrent par appareil et se trient par ordre de création, nom, appareil ou état.
+- **Langue :** l'interface est en français ou en anglais, selon la langue de Homey.
+- **Onglets de programmes :** des flèches ◀ ▶ les font défiler, et le bouton « ＋ Appareil » reste toujours visible.
 - **Ajout d'un appareil :** une zone de recherche filtre la liste par nom, pièce ou type. Le nom du programme est pré-rempli avec celui de l'appareil.
 - **Boutons :** 💾 Enregistrer et 🗑 Supprimer pour chaque programme et chaque plage. Une pastille orange signale les modifications non enregistrées.
 - **Test et suivi :** des boutons permettent de tester l'appareil (Allumer / Éteindre ou Haut / Bas). Le journal des commandes affiche ✅ ou le message d'erreur renvoyé par Homey.
@@ -61,7 +66,7 @@ Seules les actions que l'appareil sait faire sont proposées. Une option « Inve
 
 Le widget **Programmes** s'ajoute à un tableau de bord Homey (Homey 12.3 ou plus récent). Il affiche chaque programme avec son état actuel (ON, OFF, Ouverture 40 %…) et son prochain changement, ainsi qu'un interrupteur pour l'activer ou le désactiver. Les boutons 🏖️ Vacances / Reprendre et ⟳ Réappliquer complètent le tout, et l'affichage se met à jour en temps réel.
 
-Ses réglages permettent d'afficher tous les programmes ou seulement ceux qui sont actifs, et de masquer les boutons. Le paramétrage des plages horaires se fait toujours dans la page de réglages de l'app : Homey ne permet pas encore d'ouvrir cette page depuis un widget.
+Un menu permet de filtrer les programmes par appareil. Ses réglages permettent de choisir l'appareil affiché par défaut, d'afficher tous les programmes ou seulement ceux qui sont actifs, et de masquer le menu ou les boutons. Le paramétrage des plages horaires se fait toujours dans la page de réglages de l'app : Homey ne permet pas encore d'ouvrir cette page depuis un widget.
 
 <br clear="right">
 
@@ -72,9 +77,11 @@ Ses réglages permettent d'afficher tous les programmes ou seulement ceux qui so
 | Déclencheur | Un programme a commandé un appareil (jetons : programme, appareil, état, action) |
 | Condition | Le programme X est / n'est pas actif |
 | Condition | Le planificateur est / n'est pas en pause |
+| Condition | Quelqu'un est / n'est pas à la maison |
 | Action | Activer / Désactiver un programme |
 | Action | Réappliquer tous les programmes maintenant |
 | Action | Mettre en pause (vacances), Pause pendant N jours, Reprendre |
+| Action | Choisir le mode de présence (Automatique, Présent, Absent) |
 
 ## Installation
 
@@ -146,14 +153,13 @@ Le dépôt GitHub doit être **public** : la page de l'app sur le Store renvoie 
 
 - Horaires relatifs au lever ou au coucher du soleil.
 - Minuterie « ON pendant X minutes » déclenchée par un Flow.
-- Prise en compte de la présence (personne à la maison).
-- Widget de tableau de bord Homey.
+- Langues supplémentaires (néerlandais, allemand…).
 
 Les contributions sont les bienvenues : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## English summary
 
-Global Scheduler is a Homey Pro (SDK 3) app that runs weekly time schedules for any on/off socket, dimmable light, blind or roller shutter. You can create several named schedules per device, each with a period of validity (all year, summer, winter or custom dates). Each time slot can switch on/off, set a light intensity in %, or move a blind (up, down, opening %, slats %). The app also has a holiday mode, a weekly timeline, test buttons, a command log and Flow cards. Install it with `homey app install` (see above). The user interface is in French and the Flow cards are in English and French.
+Global Scheduler is a Homey Pro (SDK 3) app that runs weekly time schedules for any on/off socket, dimmable light, blind or roller shutter. You can create several named schedules per device, each with a period of validity (all year, spring, summer, autumn, winter — season dates are adjustable — or custom dates). Schedules can be filtered by device, sorted, duplicated and switched on or off. Each time slot can switch on/off, set a light intensity in %, or move a blind (up, down, opening %, slats %). The app also has presence modes (automatic, home, away), a holiday mode, a weekly timeline, test buttons, a command log, a dashboard widget with a device filter, and Flow cards. Install it with `homey app install` (see above). The whole app (settings page, widget, Flow cards) is available in English and French and follows the Homey language.
 
 ## Licence
 

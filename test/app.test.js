@@ -13,9 +13,15 @@ Module._resolveFilename = function (req, ...rest) {
   return origResolve.call(this, req, ...rest);
 };
 const apiState = require('homey-api').__state;
+const LOCALES = { fr: require('../locales/fr.json'), en: require('../locales/en.json') };
+// Same behaviour as homey.__(): 'a.b' key looked up in locales/<lang>.json, __token__ replaced
+const translate = lang => (key, tokens = {}) => {
+  const v = key.split('.').reduce((o, k) => (o ? o[k] : undefined), LOCALES[lang]);
+  return typeof v === 'string' ? v.replace(/__(\w+)__/g, (m, k) => (tokens[k] !== undefined ? tokens[k] : m)) : key;
+};
 const App = require('../app');
 
-function makeHomey(settings) {
+function makeHomey(settings, lang = 'fr') {
   const s = new EventEmitter();
   s.store = { ...settings };
   s.get = k => s.store[k];
@@ -31,13 +37,15 @@ function makeHomey(settings) {
     clock: { getTimezone: () => 'Europe/Paris' },
     flow: { getTriggerCard: card, getActionCard: card, getConditionCard: card },
     notifications: { async createNotification() {} },
-    __: k => k,
+    __: translate(lang),
+    i18n: { getLanguage: () => lang },
+    dashboards: { getWidget: () => ({ registerSettingAutocompleteListener() {} }) },
     api: { events: [], realtime(e, d) { this.events.push(e); } },
     setTimeout: (fn, ms) => { if (ms < 1000) fn(); return 1; }, clearTimeout() {},
   };
 }
 
-async function makeApp(plans, pause) {
+async function makeApp(plans, pause, lang = 'fr') {
   apiState.calls.length = 0;
   apiState.devices = {
     d1: { id: 'd1', name: 'Chauffe-eau', zone: 'z1', capabilities: ['onoff'], capabilitiesObj: { onoff: { value: false } } },
@@ -50,7 +58,7 @@ async function makeApp(plans, pause) {
     rts: { id: 'rts', name: 'Volet RTS', zone: 'z1', class: 'windowcoverings', capabilities: ['windowcoverings_closed'] },
   };
   const app = new App();
-  app.homey = makeHomey({ plans, pause });
+  app.homey = makeHomey({ plans, pause }, lang);
   app.homey.app = app;
   await app.onInit();
   return app;
@@ -119,11 +127,11 @@ test('api: devices list only onoff, status works, missing device tolerated', asy
   const app = await makeApp([alwaysPlan('on', { devices: ['d1', 'ghost'] })]);
   const devs = await app.apiGetDevices();
   assert.deepStrictEqual(devs.map(d => d.id).sort(), ['blind', 'd1', 'fibaro', 'fibaro2', 'lamp', 'rts', 'shutter']);
-  assert.deepStrictEqual(devs.find(d => d.id === 'blind').caps, { onoff: false, dim: false, blind: true, position: true, tilt: true, cover: 'volet / store' });
-  assert.deepStrictEqual(devs.find(d => d.id === 'fibaro').caps, { onoff: false, dim: true, blind: true, position: true, tilt: false, cover: 'store' });
-  assert.deepStrictEqual(devs.find(d => d.id === 'fibaro2').caps, { onoff: true, dim: true, blind: true, position: true, tilt: false, cover: 'volet roulant' });
+  assert.deepStrictEqual(devs.find(d => d.id === 'blind').caps, { onoff: false, dim: false, blind: true, position: true, tilt: true, cover: null });
+  assert.deepStrictEqual(devs.find(d => d.id === 'fibaro').caps, { onoff: false, dim: true, blind: true, position: true, tilt: false, cover: 'blinds' });
+  assert.deepStrictEqual(devs.find(d => d.id === 'fibaro2').caps, { onoff: true, dim: true, blind: true, position: true, tilt: false, cover: 'windowcoverings' });
   assert.deepStrictEqual(devs.find(d => d.id === 'lamp').caps.blind, false);
-  assert.deepStrictEqual(devs.find(d => d.id === 'rts').caps, { onoff: false, dim: false, blind: true, position: false, tilt: false, cover: 'volet roulant' });
+  assert.deepStrictEqual(devs.find(d => d.id === 'rts').caps, { onoff: false, dim: false, blind: true, position: false, tilt: false, cover: 'windowcoverings' });
   assert.strictEqual(devs[0].zone, 'Salle de bain');
   const st = await app.apiGetStatus();
   assert.strictEqual(st.plans[0].on, true);
@@ -243,4 +251,24 @@ test('dashboard widget API: status, enable toggle, holiday, re-apply, realtime r
   assert.strictEqual(app.isPaused(), false);
   assert.deepStrictEqual(await wapi.apply({ homey: app.homey }), { ok: true });
   await assert.rejects(wapi.setEnabled({ homey: app.homey, params: { id: 'nope' }, body: { enabled: true } }));
+});
+
+test('English: action labels, errors and history reasons follow the Homey language', async () => {
+  const app = await makeApp([], undefined, 'en');
+  await assert.rejects(app.applyToDevice('shutter', { blind: 'tilt', value: 10 }), /no slat tilt control/);
+  const r = await app.apiTestDevice({ deviceId: 'blind', action: { blind: 'position', value: 40 } });
+  assert.strictEqual(r.ok, true);
+  const h = app.homey.settings.get('history')[0];
+  assert.strictEqual(h.label, 'Open 40 %');
+  assert.strictEqual(h.reason, 'test');
+  const fr = await makeApp([], undefined, 'fr');
+  await assert.rejects(fr.applyToDevice('shutter', { blind: 'tilt', value: 10 }), /inclinaison/);
+});
+
+test('named seasons: plan dates follow the seasons setting', async () => {
+  const plan = { ...alwaysPlan('on'), season: { preset: 'hiver', from: '12-01', to: '02-29' } };
+  const app = await makeApp([plan]);
+  app.homey.settings.set('seasons', { hiver: { from: '11-15', to: '03-15' } });
+  const p = app.getPlans()[0];
+  assert.deepStrictEqual(p.season, { preset: 'hiver', from: '11-15', to: '03-15' });
 });

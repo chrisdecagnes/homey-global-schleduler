@@ -1,6 +1,6 @@
 {
   "id": "fr.cpistre.globalscheduler",
-  "version": "1.7.0",
+  "version": "1.9.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -133,8 +133,15 @@
       {
         "id": "scheduler_paused",
         "title": {
-          "en": "Scheduler !{{is|is not}} paused",
-          "fr": "Le planificateur !{{est|n'est pas}} en pause"
+          "en": "Holiday mode !{{is|is not}} active",
+          "fr": "Le mode vacances !{{est|n'est pas}} actif"
+        }
+      },
+      {
+        "id": "somebody_home",
+        "title": {
+          "en": "Somebody !{{is|is not}} home",
+          "fr": "Quelqu'un !{{est|n'est pas}} à la maison"
         }
       }
     ],
@@ -199,19 +206,19 @@
       {
         "id": "pause_scheduler",
         "title": {
-          "en": "Pause the scheduler (holidays)",
-          "fr": "Mettre le planificateur en pause (vacances)"
+          "en": "Start holiday mode",
+          "fr": "Activer le mode vacances"
         }
       },
       {
         "id": "pause_scheduler_days",
         "title": {
-          "en": "Pause the scheduler for a number of days",
-          "fr": "Mettre en pause pendant un nombre de jours"
+          "en": "Start holiday mode for a number of days",
+          "fr": "Activer le mode vacances pendant un nombre de jours"
         },
         "titleFormatted": {
-          "en": "Pause the scheduler for [[days]] days",
-          "fr": "Mettre en pause pendant [[days]] jours"
+          "en": "Start holiday mode for [[days]] days",
+          "fr": "Activer le mode vacances pendant [[days]] jours"
         },
         "args": [
           {
@@ -230,9 +237,49 @@
       {
         "id": "resume_scheduler",
         "title": {
-          "en": "Resume the scheduler",
-          "fr": "Reprendre le planificateur"
+          "en": "Stop holiday mode",
+          "fr": "Arrêter le mode vacances"
         }
+      },
+      {
+        "id": "set_mode",
+        "title": {
+          "en": "Set the presence mode",
+          "fr": "Choisir le mode de présence"
+        },
+        "titleFormatted": {
+          "en": "Set the presence mode to [[mode]]",
+          "fr": "Passer en mode [[mode]]"
+        },
+        "args": [
+          {
+            "type": "dropdown",
+            "name": "mode",
+            "values": [
+              {
+                "id": "auto",
+                "label": {
+                  "en": "Automatic",
+                  "fr": "Automatique"
+                }
+              },
+              {
+                "id": "home",
+                "label": {
+                  "en": "Somebody home",
+                  "fr": "Présent"
+                }
+              },
+              {
+                "id": "away",
+                "label": {
+                  "en": "Nobody home",
+                  "fr": "Absent"
+                }
+              }
+            ]
+          }
+        ]
       }
     ]
   },
@@ -289,6 +336,23 @@
               }
             }
           ]
+        },
+        {
+          "id": "device",
+          "type": "autocomplete",
+          "title": {
+            "en": "Device shown (empty = all)",
+            "fr": "Appareil affiché (vide = tous)"
+          }
+        },
+        {
+          "id": "showDeviceFilter",
+          "type": "checkbox",
+          "title": {
+            "en": "Show the device filter menu in the widget",
+            "fr": "Afficher le menu de filtre par appareil dans le widget"
+          },
+          "value": true
         },
         {
           "id": "showActions",
