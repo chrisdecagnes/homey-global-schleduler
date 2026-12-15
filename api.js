@@ -15,4 +15,11 @@ module.exports = {
   async testDevice({ homey, body }) {
     return homey.app.apiTestDevice(body || {});
   },
+  // 2.2 : minuteries (body : { deviceId, onoff?, timerMode?, duration? } ; crée la minuterie au besoin)
+  async setTimer({ homey, body }) {
+    return homey.app.setTimerState(body || {});
+  },
+  async removeTimer({ homey, params }) {
+    return homey.app.removeTimer(params.id);
+  },
 };

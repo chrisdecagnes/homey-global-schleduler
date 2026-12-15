@@ -4,7 +4,13 @@
     "off": "éteints"
   },
   "notification": {
-    "switched": "Programme « __plan__ » : __state__"
+    "switched": "Programme « __plan__ » : __state__",
+    "external_guard": "Global Scheduler : « __name__ » a été changé hors programme __count__ fois en une heure, il n'est plus remis en état pour l'instant.",
+    "external_flows": "Flow(s) qui le pilotent aussi : __flows__.",
+    "external_hint": "Vérifiez les Flows ou automatismes qui commandent cet appareil.",
+    "guard_short": "garde-fou atteint, laissé tel quel",
+    "conflict_short": "Flow en conflit",
+    "flow_conflict": "Global Scheduler : le Flow « __flow__ » commande aussi __devices__, déjà piloté(s) par un programme."
   },
   "error": {
     "plan_not_found": "Programme introuvable",
@@ -40,9 +46,50 @@
     "allDevices": "Tous les appareils",
     "noneDevice": "Aucun programme pour cet appareil.",
     "schedulesOne": "__n__ programme",
-    "schedulesMany": "__n__ programmes"
+    "schedulesMany": "__n__ programmes",
+    "weatherSuspended": "Alerte météo : __label__",
+    "occupantsSuspended": "Habitants : __label__",
+    "heatOut": "Hors canicule",
+    "heatOnlyOut": "Canicule : suspendu",
+    "held": "Pris en main · reprise à __time__"
   },
   "settings": {
     "lang": "fr"
+  },
+  "phenomenon": {
+    "wind": "Vent",
+    "rain": "Pluie",
+    "storm": "Orages",
+    "flood": "Crues",
+    "snow": "Neige-verglas",
+    "heat": "Canicule",
+    "cold": "Grand froid",
+    "avalanche": "Avalanches",
+    "waves": "Vagues-submersion",
+    "frost": "Gel"
+  },
+  "level": {
+    "info": "prévision",
+    "yellow": "vigilance jaune",
+    "orange": "vigilance orange",
+    "red": "vigilance rouge"
+  },
+  "timer": {
+    "no_device": "Choisissez l'appareil de la minuterie dans les réglages du widget.",
+    "no_onoff": "__name__ n'a pas de commande ON/OFF : pas de minuterie possible.",
+    "existing": "minuterie",
+    "new": "nouvelle minuterie"
+  },
+  "timerWidget": {
+    "on": "Allumé",
+    "off": "Éteint",
+    "duration": "Minuterie",
+    "mode": "Mode minuterie",
+    "running": "Allumé",
+    "offAt": "Arrêt à __time__",
+    "modeOff": "Mode minuterie désactivé",
+    "stopped": "Éteint",
+    "idle": "Minuterie : __n__ min",
+    "noDevice": "Choisissez l'appareil dans les réglages du widget (crayon ✎)."
   }
 }

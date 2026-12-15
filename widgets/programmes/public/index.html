@@ -74,8 +74,16 @@
 
   function subline(p) {
     if (!p.enabled) return `<span class="homey-text-small-light">${esc(t('disabled'))}</span>`;
+    if (p.inSeason === false && p.outReason === 'heat') return `<span class="pill">🔥 ${esc(t(p.heat === 'only' ? 'heatOut' : 'heatOnlyOut'))}</span>`;
     if (p.inSeason === false) return `<span class="pill">📅 ${esc(t('outOfSeason'))}</span>`;
+    if (p.suspended === 'weather') return `<span class="pill">⛈ ${esc(t('weatherSuspended', { label: p.suspendedLabel || '—' }))}</span>`;
+    if (p.suspended === 'occupants') return `<span class="pill">👥 ${esc(t('occupantsSuspended', { label: p.suspendedLabel || '—' }))}</span>`;
     if (p.awayNow) return `<span class="pill">🚶 ${esc(t('awaySuspended'))}</span>`;
+    if (p.holds && p.holds.length) {
+      const h = p.holds.slice().sort((x, y) => x.until.localeCompare(y.until))[0];
+      const time = h.time + (data && data.now && h.day !== data.now.day ? ` (${t(`d${h.day}`)})` : '');
+      return `<span class="pill">✋ ${esc(t('held', { time }))}</span>`;
+    }
     let html = `<span class="pill ${p.on ? 'on' : ''}">${esc(p.label)}</span>`;
     if (p.next) {
       html += ` <span class="homey-text-small-light">${esc(t('next', { label: p.next.label, day: t(`d${p.next.day}`), time: p.next.time }))}</span>`;
@@ -131,7 +139,7 @@
     if (settings.filter === 'active') plans = plans.filter(x => x.enabled && x.inSeason !== false);
     $('list').innerHTML = plans.length ? plans.map(x => `
       <div class="item ${x.enabled && x.inSeason !== false ? '' : 'dim'}">
-        <div class="ico ${x.enabled && x.inSeason !== false && !x.awayNow && x.on ? 'on' : ''}">${icon(x)}</div>
+        <div class="ico ${x.enabled && x.inSeason !== false && !x.awayNow && !x.suspended && x.on ? 'on' : ''}">${icon(x)}</div>
         <div class="txt">
           <div class="homey-text-medium name">${esc(x.name)}</div>
           <div class="sub">${subline(x)}</div>

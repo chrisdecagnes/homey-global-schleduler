@@ -4,7 +4,13 @@
     "off": "off"
   },
   "notification": {
-    "switched": "Schedule \"__plan__\": __state__"
+    "switched": "Schedule \"__plan__\": __state__",
+    "external_guard": "Global Scheduler: \"__name__\" was changed outside its schedule __count__ times within an hour; it is no longer restored for now.",
+    "external_flows": "Flow(s) also controlling it: __flows__.",
+    "external_hint": "Check the Flows or automations controlling this device.",
+    "guard_short": "guard reached, left as is",
+    "conflict_short": "conflicting Flow",
+    "flow_conflict": "Global Scheduler: the Flow \"__flow__\" also controls __devices__, already driven by a schedule."
   },
   "error": {
     "plan_not_found": "Schedule not found",
@@ -40,9 +46,50 @@
     "allDevices": "All devices",
     "noneDevice": "No schedule for this device.",
     "schedulesOne": "__n__ schedule",
-    "schedulesMany": "__n__ schedules"
+    "schedulesMany": "__n__ schedules",
+    "weatherSuspended": "Weather alert: __label__",
+    "occupantsSuspended": "Occupants: __label__",
+    "heatOut": "Not in heatwave",
+    "heatOnlyOut": "Heatwave: suspended",
+    "held": "Manual · resumes at __time__"
   },
   "settings": {
     "lang": "en"
+  },
+  "phenomenon": {
+    "wind": "Wind",
+    "rain": "Rain",
+    "storm": "Thunderstorms",
+    "flood": "Floods",
+    "snow": "Snow-ice",
+    "heat": "Heatwave",
+    "cold": "Extreme cold",
+    "avalanche": "Avalanches",
+    "waves": "Waves-flooding",
+    "frost": "Frost"
+  },
+  "level": {
+    "info": "forecast",
+    "yellow": "yellow warning",
+    "orange": "orange warning",
+    "red": "red warning"
+  },
+  "timer": {
+    "no_device": "Choose the timer device in the widget settings.",
+    "no_onoff": "__name__ has no ON/OFF control: no timer possible.",
+    "existing": "timer",
+    "new": "new timer"
+  },
+  "timerWidget": {
+    "on": "On",
+    "off": "Off",
+    "duration": "Timer",
+    "mode": "Timer mode",
+    "running": "On",
+    "offAt": "Off at __time__",
+    "modeOff": "Timer mode disabled",
+    "stopped": "Off",
+    "idle": "Timer: __n__ min",
+    "noDevice": "Choose the device in the widget settings (pencil ✎)."
   }
 }

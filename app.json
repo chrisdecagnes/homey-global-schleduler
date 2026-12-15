@@ -1,6 +1,6 @@
 {
   "id": "fr.cpistre.globalscheduler",
-  "version": "1.9.0",
+  "version": "2.2.0",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -11,15 +11,16 @@
     "fr": "Global Scheduler"
   },
   "description": {
-    "en": "Weekly schedules for sockets, lights, blinds and roller shutters",
-    "fr": "Programmes horaires pour prises, lumières, stores et volets"
+    "en": "Your home follows your rhythm, automatically",
+    "fr": "Votre maison suit votre rythme, automatiquement"
   },
   "category": [
     "tools"
   ],
   "brandColor": "#2E7D5B",
   "permissions": [
-    "homey:manager:api"
+    "homey:manager:api",
+    "homey:app:fr.cpistre.seasonplan"
   ],
   "images": {
     "small": "/assets/images/small.png",
@@ -45,6 +46,14 @@
     "testDevice": {
       "method": "POST",
       "path": "/test"
+    },
+    "setTimer": {
+      "method": "POST",
+      "path": "/timers"
+    },
+    "removeTimer": {
+      "method": "DELETE",
+      "path": "/timers/:id"
     }
   },
   "flow": {
@@ -101,6 +110,105 @@
               "fr": "Ouverture 40 %"
             }
           }
+        ],
+        "hint": {
+          "en": "Starts a Flow each time a schedule switches or moves a device (start or end of a time slot, return from holiday mode, re-apply).",
+          "fr": "Démarre un Flow chaque fois qu'un programme allume, éteint ou déplace un appareil (début ou fin de plage, fin du mode vacances, réapplication)."
+        }
+      },
+      {
+        "id": "timer_started",
+        "title": {
+          "en": "A timer started",
+          "fr": "Une minuterie a démarré"
+        },
+        "titleFormatted": {
+          "en": "The timer of [[device]] started",
+          "fr": "La minuterie de [[device]] a démarré"
+        },
+        "hint": {
+          "en": "Fires when the device is switched on with timer mode enabled, or by the card « Turn on for a set time ».",
+          "fr": "Se déclenche quand l'appareil est allumé avec le mode minuterie actif, ou par la carte « Allumer pendant une durée »."
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "device",
+            "title": {
+              "en": "Device",
+              "fr": "Appareil"
+            },
+            "placeholder": {
+              "en": "Device with a timer",
+              "fr": "Appareil avec minuterie"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "device",
+            "type": "string",
+            "title": {
+              "en": "Device",
+              "fr": "Appareil"
+            },
+            "example": {
+              "en": "Bathroom heater",
+              "fr": "Radiateur salle de bain"
+            }
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "title": {
+              "en": "Duration (min)",
+              "fr": "Durée (min)"
+            },
+            "example": 30
+          }
+        ]
+      },
+      {
+        "id": "timer_finished",
+        "title": {
+          "en": "A timer finished",
+          "fr": "Une minuterie est terminée"
+        },
+        "titleFormatted": {
+          "en": "The timer of [[device]] finished",
+          "fr": "La minuterie de [[device]] est terminée"
+        },
+        "hint": {
+          "en": "Fires when the device was switched off automatically at the end of its timer.",
+          "fr": "Se déclenche quand l'appareil a été éteint automatiquement à la fin de sa minuterie."
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "device",
+            "title": {
+              "en": "Device",
+              "fr": "Appareil"
+            },
+            "placeholder": {
+              "en": "Device with a timer",
+              "fr": "Appareil avec minuterie"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "device",
+            "type": "string",
+            "title": {
+              "en": "Device",
+              "fr": "Appareil"
+            },
+            "example": {
+              "en": "Bathroom heater",
+              "fr": "Radiateur salle de bain"
+            }
+          }
         ]
       }
     ],
@@ -128,13 +236,21 @@
               "fr": "Programme"
             }
           }
-        ]
+        ],
+        "hint": {
+          "en": "Checks the ON/OFF switch of the schedule. An enabled schedule controls its devices during its period of validity.",
+          "fr": "Vérifie l'interrupteur ON/OFF du programme. Un programme actif commande ses appareils pendant sa période de validité."
+        }
       },
       {
         "id": "scheduler_paused",
         "title": {
           "en": "Holiday mode !{{is|is not}} active",
           "fr": "Le mode vacances !{{est|n'est pas}} actif"
+        },
+        "hint": {
+          "en": "While holiday mode is active, no schedule controls any device.",
+          "fr": "Tant que le mode vacances est actif, aucun programme ne commande d'appareil."
         }
       },
       {
@@ -142,6 +258,68 @@
         "title": {
           "en": "Somebody !{{is|is not}} home",
           "fr": "Quelqu'un !{{est|n'est pas}} à la maison"
+        },
+        "hint": {
+          "en": "Uses the presence mode of Global Scheduler: in Automatic mode, somebody is home when at least one Homey user with location enabled is home; the Home and Away modes force the answer.",
+          "fr": "Suit le mode de présence de Global Scheduler : en mode Automatique, quelqu'un est à la maison quand au moins un utilisateur Homey dont la localisation est activée est présent ; les modes Présent et Absent imposent la réponse."
+        }
+      },
+      {
+        "id": "timer_mode_is_on",
+        "title": {
+          "en": "Timer mode !{{is|is not}} enabled",
+          "fr": "Le mode minuterie !{{est|n'est pas}} activé"
+        },
+        "titleFormatted": {
+          "en": "Timer mode of [[device]] !{{is|is not}} enabled",
+          "fr": "Le mode minuterie de [[device]] !{{est|n'est pas}} activé"
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "device",
+            "title": {
+              "en": "Device",
+              "fr": "Appareil"
+            },
+            "placeholder": {
+              "en": "Device with a timer",
+              "fr": "Appareil avec minuterie"
+            }
+          }
+        ],
+        "hint": {
+          "en": "With timer mode on, the device switches itself off after its duration each time it is switched on.",
+          "fr": "Mode minuterie actif : l'appareil s'éteint tout seul après sa durée chaque fois qu'il est allumé."
+        }
+      },
+      {
+        "id": "timer_is_running",
+        "title": {
+          "en": "A timer !{{is|is not}} running",
+          "fr": "Une minuterie !{{est|n'est pas}} en cours"
+        },
+        "titleFormatted": {
+          "en": "The timer of [[device]] !{{is|is not}} running",
+          "fr": "La minuterie de [[device]] !{{est|n'est pas}} en cours"
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "device",
+            "title": {
+              "en": "Device",
+              "fr": "Appareil"
+            },
+            "placeholder": {
+              "en": "Device with a timer",
+              "fr": "Appareil avec minuterie"
+            }
+          }
+        ],
+        "hint": {
+          "en": "True while the device is on and its countdown has not finished.",
+          "fr": "Vrai tant que l'appareil est allumé et que son décompte n'est pas terminé."
         }
       }
     ],
@@ -169,7 +347,11 @@
               "fr": "Programme"
             }
           }
-        ]
+        ],
+        "hint": {
+          "en": "Switches the schedule on: it immediately puts its devices in the planned state.",
+          "fr": "Active le programme : il met aussitôt ses appareils dans l'état prévu."
+        }
       },
       {
         "id": "disable_plan",
@@ -194,13 +376,21 @@
               "fr": "Programme"
             }
           }
-        ]
+        ],
+        "hint": {
+          "en": "Switches the schedule off: its devices are left as they are and no longer controlled by it.",
+          "fr": "Désactive le programme : ses appareils restent dans leur état actuel et ne sont plus commandés par lui."
+        }
       },
       {
         "id": "apply_plans",
         "title": {
           "en": "Re-apply all schedules now",
           "fr": "Réappliquer tous les programmes maintenant"
+        },
+        "hint": {
+          "en": "Sends the planned state to every device of the enabled schedules, and ends any manual takeover in progress.",
+          "fr": "Envoie l'état prévu à tous les appareils des programmes actifs, et met fin aux prises en main manuelles en cours."
         }
       },
       {
@@ -208,6 +398,10 @@
         "title": {
           "en": "Start holiday mode",
           "fr": "Activer le mode vacances"
+        },
+        "hint": {
+          "en": "Stops all schedules until holiday mode is stopped. Devices stay as they are. Timers keep working.",
+          "fr": "Arrête tous les programmes jusqu'à l'arrêt du mode vacances. Les appareils restent dans leur état actuel. Les minuteries continuent de fonctionner."
         }
       },
       {
@@ -232,13 +426,21 @@
               "fr": "Jours"
             }
           }
-        ]
+        ],
+        "hint": {
+          "en": "Stops all schedules for this number of days. At the end, every device gets back the state planned by its schedule.",
+          "fr": "Arrête tous les programmes pendant ce nombre de jours. À la fin, chaque appareil retrouve l'état prévu par son programme."
+        }
       },
       {
         "id": "resume_scheduler",
         "title": {
           "en": "Stop holiday mode",
           "fr": "Arrêter le mode vacances"
+        },
+        "hint": {
+          "en": "Ends holiday mode: every device immediately gets back the state planned by its schedule.",
+          "fr": "Met fin au mode vacances : chaque appareil retrouve aussitôt l'état prévu par son programme."
         }
       },
       {
@@ -279,13 +481,158 @@
               }
             ]
           }
+        ],
+        "hint": {
+          "en": "Automatic: the home is empty when every Homey user with location enabled is away. Home / Away force the presence. Schedules with the « Nobody home » option are suspended while nobody is home.",
+          "fr": "Automatique : la maison est vide quand tous les utilisateurs Homey dont la localisation est activée sont absents. Présent / Absent imposent la présence. Les programmes avec l'option « Personne à la maison » sont suspendus tant que personne n'est là."
+        }
+      },
+      {
+        "id": "turn_on_for",
+        "title": {
+          "en": "Turn on for a set time",
+          "fr": "Allumer pendant une durée"
+        },
+        "titleFormatted": {
+          "en": "Turn on [[device]] for [[duration]] minutes",
+          "fr": "Allumer [[device]] pendant [[duration]] minutes"
+        },
+        "hint": {
+          "en": "Switches the device on and off again after this time, even if timer mode is disabled. The saved duration is not changed.",
+          "fr": "Allume l'appareil et l'éteint après cette durée, même si le mode minuterie est désactivé. La durée enregistrée n'est pas modifiée."
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "device",
+            "title": {
+              "en": "Device",
+              "fr": "Appareil"
+            },
+            "placeholder": {
+              "en": "Device with a timer",
+              "fr": "Appareil avec minuterie"
+            }
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "min": 1,
+            "max": 720,
+            "step": 1,
+            "placeholder": {
+              "en": "30",
+              "fr": "30"
+            },
+            "title": {
+              "en": "Minutes",
+              "fr": "Minutes"
+            }
+          }
         ]
+      },
+      {
+        "id": "set_timer_duration",
+        "title": {
+          "en": "Set timer duration",
+          "fr": "Régler la durée de la minuterie"
+        },
+        "titleFormatted": {
+          "en": "Set the timer of [[device]] to [[duration]] minutes",
+          "fr": "Régler la minuterie de [[device]] sur [[duration]] minutes"
+        },
+        "args": [
+          {
+            "type": "autocomplete",
+            "name": "device",
+            "title": {
+              "en": "Device",
+              "fr": "Appareil"
+            },
+            "placeholder": {
+              "en": "Device with a timer",
+              "fr": "Appareil avec minuterie"
+            }
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "min": 5,
+            "max": 180,
+            "step": 5,
+            "placeholder": {
+              "en": "30",
+              "fr": "30"
+            },
+            "title": {
+              "en": "Minutes",
+              "fr": "Minutes"
+            }
+          }
+        ],
+        "hint": {
+          "en": "Saves the duration used each time the device is switched on. A running countdown restarts from now with this duration.",
+          "fr": "Enregistre la durée utilisée à chaque allumage. Un décompte en cours repart de maintenant avec cette durée."
+        }
+      },
+      {
+        "id": "set_timer_mode",
+        "title": {
+          "en": "Enable or disable timer mode",
+          "fr": "Activer ou désactiver le mode minuterie"
+        },
+        "titleFormatted": {
+          "en": "[[mode]] the timer mode of [[device]]",
+          "fr": "[[mode]] le mode minuterie de [[device]]"
+        },
+        "args": [
+          {
+            "name": "mode",
+            "type": "dropdown",
+            "title": {
+              "en": "Mode",
+              "fr": "Mode"
+            },
+            "values": [
+              {
+                "id": "on",
+                "label": {
+                  "en": "Enable",
+                  "fr": "Activer"
+                }
+              },
+              {
+                "id": "off",
+                "label": {
+                  "en": "Disable",
+                  "fr": "Désactiver"
+                }
+              }
+            ]
+          },
+          {
+            "type": "autocomplete",
+            "name": "device",
+            "title": {
+              "en": "Device",
+              "fr": "Appareil"
+            },
+            "placeholder": {
+              "en": "Device with a timer",
+              "fr": "Appareil avec minuterie"
+            }
+          }
+        ],
+        "hint": {
+          "en": "When disabled, the device is no longer switched off automatically (a running countdown is stopped, the device stays on).",
+          "fr": "Désactivé, l'appareil n'est plus éteint automatiquement (un décompte en cours est arrêté, l'appareil reste allumé)."
+        }
       }
     ]
   },
-  "source": "https://github.com/chrisdecagnes/global-scheduler",
+  "source": "https://github.com/chrisdecagnes/homey-global-schleduler",
   "bugs": {
-    "url": "https://github.com/chrisdecagnes/global-scheduler/issues"
+    "url": "https://github.com/chrisdecagnes/homey-global-schleduler/issues"
   },
   "tags": {
     "en": [
@@ -293,14 +640,18 @@
       "schedule",
       "timer",
       "blinds",
-      "water heater"
+      "water heater",
+      "heater",
+      "bathroom"
     ],
     "fr": [
       "planificateur",
       "programmation",
       "minuterie",
       "store",
-      "chauffe-eau"
+      "chauffe-eau",
+      "radiateur",
+      "salle de bain"
     ]
   },
   "widgets": {
@@ -380,6 +731,36 @@
         "apply": {
           "method": "POST",
           "path": "/apply"
+        }
+      }
+    },
+    "minuterie": {
+      "id": "minuterie",
+      "name": {
+        "en": "Timer",
+        "fr": "Minuterie"
+      },
+      "height": 232,
+      "transparent": false,
+      "deprecated": false,
+      "settings": [
+        {
+          "id": "device",
+          "type": "autocomplete",
+          "title": {
+            "en": "Device (socket, heater…)",
+            "fr": "Appareil (prise, radiateur…)"
+          }
+        }
+      ],
+      "api": {
+        "getState": {
+          "method": "GET",
+          "path": "/state"
+        },
+        "setState": {
+          "method": "PUT",
+          "path": "/state"
         }
       }
     }

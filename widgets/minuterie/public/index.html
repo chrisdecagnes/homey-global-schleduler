@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Minuterie</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: inherit; color: var(--homey-text-color, #1a1a1a); }
+    .wrap { display: flex; flex-direction: column; gap: var(--homey-su-3, 12px); }
+    .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .name { font-weight: var(--homey-font-weight-bold, 700); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pill { font-size: var(--homey-font-size-small, 14px); padding: 2px 10px; border-radius: 999px;
+            background: var(--homey-color-mono-050, #eee); color: var(--homey-text-color-light, #777); white-space: nowrap; }
+    .pill.on { background: var(--homey-color-orange, #E8622C); color: #fff; }
+
+    .main { display: flex; align-items: center; gap: var(--homey-su-4, 16px); }
+    .power { width: 72px; height: 72px; flex: 0 0 72px; border-radius: 50%; border: none; cursor: pointer;
+             background: var(--homey-color-mono-100, #e3e3e3); display: flex; align-items: center; justify-content: center;
+             transition: background .2s, transform .1s; }
+    .power:active { transform: scale(.95); }
+    .power svg { width: 32px; height: 32px; stroke: var(--homey-text-color-light, #777); }
+    .power.on { background: var(--homey-color-orange, #E8622C); }
+    .power.on svg { stroke: #fff; }
+    .countdown { font-size: var(--homey-font-size-xxlarge, 32px); line-height: var(--homey-line-height-xxlarge, 40px);
+                 font-weight: var(--homey-font-weight-bold, 700); font-variant-numeric: tabular-nums; }
+    .sub { font-size: var(--homey-font-size-small, 14px); color: var(--homey-text-color-light, #777); }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .stepper { display: flex; align-items: center; gap: 6px; }
+    .step { width: 36px; height: 36px; border-radius: 50%; border: none; cursor: pointer; font-size: 20px; line-height: 1;
+            background: var(--homey-color-mono-050, #eee); color: var(--homey-text-color, #1a1a1a); }
+    .step:disabled { opacity: .35; cursor: default; }
+    .dur { min-width: 70px; text-align: center; font-weight: var(--homey-font-weight-medium, 500); font-variant-numeric: tabular-nums; }
+
+    .switch { position: relative; width: 48px; height: 28px; flex: 0 0 48px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; border-radius: 999px; cursor: pointer;
+              background: var(--homey-color-mono-200, #ccc); transition: background .2s; }
+    .slider::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px;
+                      border-radius: 50%; background: #fff; transition: transform .2s; }
+    .switch input:checked + .slider { background: var(--homey-color-green, #2bb24c); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    .error { color: var(--homey-text-color-danger, #d33); font-size: var(--homey-font-size-small, 14px); text-align: center; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body class="homey-widget">
+  <div class="wrap" id="ui">
+    <div class="head">
+      <div class="name homey-text-bold" id="name">—</div>
+      <div class="pill" id="pill">—</div>
+    </div>
+
+    <div class="main">
+      <button class="power" id="power" aria-label="On/Off">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round">
+          <path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/>
+        </svg>
+      </button>
+      <div>
+        <div class="countdown" id="countdown">--:--</div>
+        <div class="sub" id="sub"></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <span class="homey-text-regular" id="lblDuration"></span>
+      <div class="stepper">
+        <button class="step" id="minus" aria-label="-">−</button>
+        <span class="dur" id="duration">-- min</span>
+        <button class="step" id="plus" aria-label="+">+</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <span class="homey-text-regular" id="lblMode"></span>
+      <label class="switch">
+        <input type="checkbox" id="mode">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+  <div class="error hidden" id="error"></div>
+
+  <script type="text/javascript">
+    // Widget « Minuterie » de Global Scheduler (repris de l'appli HeatingSdb)
+    let H = null;
+    const t = (k, tok) => H.__(`timerWidget.${k}`, tok);
+    const STEP = 5, MIN = 5, MAX = 180;
+    const $ = (id) => document.getElementById(id);
+
+    let state = null;
+    let clockOffset = 0;   // heure de Homey - heure locale
+    let pendingDuration = null;
+    let durationTimer = null;
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function render() {
+      if (!state) return;
+      $('name').textContent = state.name;
+      $('pill').textContent = state.onoff ? t('on') : t('off');
+      $('pill').classList.toggle('on', state.onoff);
+      $('power').classList.toggle('on', state.onoff);
+      $('mode').checked = state.timerMode;
+      const dur = pendingDuration !== null ? pendingDuration : state.duration;
+      $('duration').textContent = dur + ' min';
+      $('minus').disabled = dur <= MIN;
+      $('plus').disabled = dur >= MAX;
+      renderCountdown();
+    }
+
+    function renderCountdown() {
+      if (!state) return;
+      if (state.onoff && state.timerEnd) {
+        const ms = Math.max(0, state.timerEnd - (Date.now() + clockOffset));
+        const total = Math.ceil(ms / 1000);
+        const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+        $('countdown').textContent = h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+        const end = new Date(state.timerEnd - clockOffset);
+        $('sub').textContent = t('offAt', { time: `${pad(end.getHours())}:${pad(end.getMinutes())}` });
+      } else if (state.onoff) {
+        $('countdown').textContent = t('running');
+        $('sub').textContent = state.timerMode ? '' : t('modeOff');
+      } else {
+        $('countdown').textContent = t('stopped');
+        $('sub').textContent = state.timerMode ? t('idle', { n: state.duration }) : t('modeOff');
+      }
+    }
+
+    function applyState(s) {
+      if (!s) return;
+      state = s;
+      if (s.serverNow) clockOffset = s.serverNow - Date.now();
+      $('error').classList.add('hidden');
+      $('ui').classList.remove('hidden');
+      render();
+    }
+
+    function showError(err) {
+      $('error').textContent = (err && err.message) || String(err);
+      $('error').classList.remove('hidden');
+    }
+
+    function onHomeyReady(Homey) {
+      H = Homey;
+      $('lblDuration').textContent = t('duration');
+      $('lblMode').textContent = t('mode');
+
+      const settings = Homey.getSettings() || {};
+      const deviceId = settings.device && settings.device.id ? settings.device.id : '';
+      if (!deviceId) {
+        $('ui').classList.add('hidden');
+        showError(t('noDevice'));
+        Homey.ready();
+        return;
+      }
+
+      const load = () => Homey.api('GET', '/state?deviceId=' + encodeURIComponent(deviceId), {})
+        .then(applyState)
+        .catch(showError);
+
+      const send = (body) => Homey.api('PUT', '/state', Object.assign({ deviceId }, body))
+        .then(applyState)
+        .catch((err) => { showError(err); load(); });
+
+      $('power').addEventListener('click', () => {
+        if (!state) return;
+        state.onoff = !state.onoff; render();
+        send({ onoff: state.onoff });
+      });
+
+      $('mode').addEventListener('change', (e) => {
+        if (!state) return;
+        state.timerMode = e.target.checked; render();
+        send({ timerMode: state.timerMode });
+      });
+
+      const changeDuration = (delta) => {
+        if (!state) return;
+        const base = pendingDuration !== null ? pendingDuration : state.duration;
+        pendingDuration = Math.min(MAX, Math.max(MIN, base + delta));
+        render();
+        // on attend que l'utilisateur ait fini d'appuyer avant d'envoyer
+        clearTimeout(durationTimer);
+        durationTimer = setTimeout(() => {
+          const value = pendingDuration;
+          pendingDuration = null;
+          send({ duration: value });
+        }, 700);
+      };
+      $('minus').addEventListener('click', () => changeDuration(-STEP));
+      $('plus').addEventListener('click', () => changeDuration(STEP));
+
+      Homey.on('gs-timer', (s) => {
+        if (s && s.deviceId === deviceId && pendingDuration === null) applyState(s);
+      });
+
+      setInterval(renderCountdown, 1000);
+      setInterval(load, 60 * 1000); // resynchronisation de sécurité
+
+      load().finally(() => Homey.ready());
+    }
+  </script>
+</body>
+</html>

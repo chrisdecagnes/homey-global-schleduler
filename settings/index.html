@@ -125,6 +125,7 @@
   <div class="seg" id="seg">
     <div data-view="overview" data-i18n="Aperçu"></div>
     <div data-view="programmes" data-i18n="Programmes"></div>
+    <div data-view="timers" data-i18n="Minuteries"></div>
     <div data-view="settings" data-i18n="Réglages"></div>
   </div>
   <div class="warn" id="globalErr" style="display:none;margin:0 0 12px"></div>
@@ -312,6 +313,156 @@
     "« {name} » activé ✔": "“{name}” enabled ✔",
     "« {name} » désactivé": "“{name}” disabled",
     "absent": "away",
+    "télétravail, présence, sommeil, congés de chaque habitant : allumer la prise du bureau seulement en télétravail…": "working from home, presence, sleep and holidays of each occupant: switch the office plug on only when someone works from home…",
+    "saison réelle, canicule et alertes météo : remonter les stores avant un coup de vent…": "real season, heatwaves and weather alerts: raise the blinds before strong wind…",
+    "Installer": "Install",
+    "Allez plus loin avec deux applications gratuites": "Go further with two free apps",
+    "Global Scheduler fonctionne seul. Ces deux applications, facultatives, lui ajoutent des options :": "Global Scheduler works on its own. These two optional apps add more options:",
+    "Ne plus afficher": "Don’t show again",
+    "Hors saison · s'applique {when}": "Out of season · applies {when}",
+    "⛈ Alerte {what} · {label}": "⛈ {what} alert · {label}",
+    "👥 Habitants : condition non remplie · {label}": "👥 Occupants: condition not met · {label}",
+    "🔥 Hors canicule · programme en attente": "🔥 No heatwave · schedule waiting",
+    "🔥 Canicule · programme suspendu": "🔥 Heatwave · schedule suspended",
+    "canicule": "heatwave",
+    "Saison actuelle selon SeasonPlan : {s}{h}.": "Current season according to SeasonPlan: {s}{h}.",
+    "SeasonPlan introuvable : les dates des saisons (Réglages › Saisons) sont utilisées à la place.": "SeasonPlan not found: the season dates (Settings › Seasons) are used instead.",
+    "Ce programme suit la saison réelle donnée par SeasonPlan ({list}).": "This schedule follows the real season given by SeasonPlan ({list}).",
+    "Canicule (SeasonPlan) :": "Heatwave (SeasonPlan):",
+    "SeasonPlan n'est pas installé (ou n'a pas d'appareil Saison) : la canicule est considérée comme absente.": "SeasonPlan is not installed (or has no Season device): no heatwave is assumed.",
+    "Tout le monde": "Everybody",
+    "Quand": "When",
+    "un habitant": "an occupant",
+    "est": "is",
+    "Sinon :": "Otherwise:",
+    "Maintenant : condition remplie ✔": "Now: condition met ✔",
+    "Maintenant : condition non remplie": "Now: condition not met",
+    "UserPlan n'est pas installé ou n'a aucun habitant : la condition est ignorée et le programme tourne normalement.": "UserPlan is not installed or has no occupant: the condition is ignored and the schedule runs normally.",
+    "Habitants (UserPlan)": "Occupants (UserPlan)",
+    "Ne faire tourner ce programme que selon l'état des habitants : télétravail, présence, sommeil, congés.": "Run this schedule only depending on the occupants: teleworking, home, asleep, on holiday.",
+    "{name} est": "{name} is",
+    "tous les habitants sont": "all occupants are",
+    "au moins un habitant est": "at least one occupant is",
+    "{names} sont tous": "{names} are all",
+    "au moins un de {names} est": "at least one of {names} is",
+    "Le programme tourne quand {who} {state}.": "The schedule runs when {who} {state}.",
+    "Phénomènes :": "Phenomena:",
+    "Niveau :": "Level:",
+    "Agir :": "Act:",
+    "{n} min avant": "{n} min before",
+    "au début": "at the start",
+    "Pendant l'alerte :": "During the alert:",
+    "À la fin de l'alerte, le programme reprend (l'état prévu à ce moment est réappliqué).": "When the alert ends, the schedule resumes (the state planned at that time is re-applied).",
+    "SeasonPlan n'est pas installé : aucune alerte météo ne sera reçue.": "SeasonPlan is not installed: no weather alert will be received.",
+    "Alertes SeasonPlan illisibles : {msg}": "SeasonPlan alerts unreadable: {msg}",
+    "Alertes en cours ou annoncées": "Current or upcoming alerts",
+    "Aucune pour ces phénomènes.": "None for these phenomena.",
+    "Alertes météo (SeasonPlan)": "Weather alerts (SeasonPlan)",
+    "Protéger le store pendant une alerte (vent, orage…) : par exemple le remonter avant un coup de vent.": "Protect the blind during an alert (wind, storm…): for example raise it before strong wind.",
+    "Pendant une alerte (orage, vent…), éteindre ou allumer l'appareil à la place du programme.": "During an alert (storm, wind…), switch the device off or on instead of the schedule.",
+    "Saison réelle donnée par l'application SeasonPlan (dates météo + températures)": "Real season given by the SeasonPlan app (weather dates + temperatures)",
+    "Saisons :": "Seasons:",
+    "Appareil changé hors programme (interrupteur, Flow, autre app)": "Device changed outside the schedule (switch, Flow, other app)",
+    "Respecter jusqu'au prochain changement": "Keep it until the next change",
+    "Remettre l'état prévu (après 30 s)": "Restore the planned state (after 30 s)",
+    "Garde-fou : au plus 4 remises en état par heure et par appareil, ensuite l'appareil est laissé tel quel (notification). Chaque changement est noté dans le journal.": "Guard: at most 4 restores per hour and per device, then the device is left as is (notification). Every change is logged in the journal.",
+    "Le changement est noté dans le journal ; le programme reprend la main à son prochain changement d'état.": "The change is logged in the journal; the schedule takes over again at its next change.",
+    "Reprendre la main après un délai": "Take over again after a delay",
+    "Quand sa condition habitants ({cond}) est remplie, « {name} » a la priorité sur ce programme pour les appareils en commun.": "When its occupants condition ({cond}) is met, “{name}” takes priority over this schedule for the shared devices.",
+    "👤 « {name} » a la priorité en ce moment": "👤 “{name}” has priority right now",
+    "⛈️ Alerte météo · « {name} » a la priorité": "⛈️ Weather alert · “{name}” has priority",
+    "condition habitants": "occupants condition",
+    "Programme canicule (actif seulement pendant une canicule SeasonPlan)": "Heatwave schedule (active only during a SeasonPlan heatwave)",
+    "Pendant une canicule, ce programme a la priorité sur les autres programmes des mêmes appareils. Hors canicule, il est en attente.": "During a heatwave, this schedule takes priority over the other schedules of the same devices. Outside a heatwave, it waits.",
+    "Ancien réglage « Jamais en canicule » : ce programme est suspendu pendant une canicule. Activez puis désactivez l'interrupteur pour revenir au fonctionnement normal.": "Former “Never during a heatwave” setting: this schedule is suspended during a heatwave. Switch on then off to return to normal behaviour.",
+    "Pendant une canicule, {list} prend le relais sur les appareils en commun.": "During a heatwave, {list} takes over the shared devices.",
+    "Programme normal, actif avec ou sans canicule.": "Normal schedule, active with or without a heatwave.",
+    "En canicule, {list} a la priorité sur ce programme pour les appareils en commun.": "During a heatwave, {list} takes priority over this schedule for the devices they share.",
+    "🔥 Canicule · « {name} » a la priorité": "🔥 Heatwave · “{name}” takes priority",
+    "Volets et stores : la position, la montée/descente et l'ouverture/fermeture sont surveillées (pas l'inclinaison des lames). Pendant les 2 minutes qui suivent une commande du programme, le volet est en course : ses mouvements ne sont pas comptés comme manuels.": "Shutters and blinds: position, up/down and open/closed are watched (not slat tilt). For 2 minutes after a command from the schedule the blind is still moving: its movements are not counted as manual.",
+    "Délai avant reprise :": "Delay before taking over:",
+    "min": "min",
+    "Pendant {delay}, le programme ne commande plus l'appareil (ses changements prévus sont reportés). Ensuite il reprend la main et envoie la commande prévue à ce moment-là. Un nouveau réglage manuel relance le délai ; « Revenir au programme » l'annule.": "For {delay}, the schedule no longer controls the device (its planned changes are postponed). Then it takes over again and sends the command planned at that time. A new manual change restarts the delay; “Back to schedule” cancels it.",
+    "✋ Pris en main · reprise à {time}": "✋ Manual control · schedule resumes at {time}",
+    "✋ {device} pris en main · reprise à {time}": "✋ {device} under manual control · schedule resumes at {time}",
+    "reprise à {time}": "schedule resumes at {time}",
+    "commande reportée à {time}": "command postponed to {time}",
+    "reporté (pris en main)": "postponed (manual control)",
+    "reprise après délai": "resumed after delay",
+    "Les Flows {list} commandent aussi cet appareil : ils peuvent défaire ce que fait le programme.": "The Flows {list} also control this device: they may undo what the schedule does.",
+    "Le Flow {list} commande aussi cet appareil : il peut défaire ce que fait le programme.": "The Flow {list} also controls this device: it may undo what the schedule does.",
+    "Gardez au moins un phénomène.": "Keep at least one phenomenon.",
+    "Gardez au moins une saison.": "Keep at least one season.",
+    "Journal": "Journal",
+    "Tout": "All",
+    "Commandes": "Commands",
+    "Hors programme": "Outside schedule",
+    "Erreurs": "Errors",
+    "Rien pour ce filtre.": "Nothing for this filter.",
+    "laissé tel quel": "left as is",
+    "sera remis en état": "will be restored",
+    "Flows : {list}": "Flows: {list}",
+    "Applications compagnons": "Companion apps",
+    "télétravail": "teleworking",
+    "en télétravail": "teleworking",
+    "présent": "home",
+    "endormi": "asleep",
+    "réveillé": "awake",
+    "en congés": "on holiday",
+    "Non installé ou aucun habitant : l'option « Habitants » des programmes est ignorée.": "Not installed or no occupant: the schedules' “Occupants” option is ignored.",
+    "Non installé ou sans appareil Saison : les saisons suivent les dates ci-dessous.": "Not installed or no Season device: seasons follow the dates below.",
+    "Aucune alerte météo en cours ou annoncée.": "No current or upcoming weather alert.",
+    "Flows qui pilotent les mêmes appareils": "Flows controlling the same devices",
+    "Aucun : aucun Flow actif ne commande un appareil programmé.": "None: no active Flow controls a scheduled device.",
+    "Analyse des Flows en cours…": "Scanning Flows…",
+    "Me prévenir (notification) d'un nouveau Flow en conflit ou quand le garde-fou est atteint": "Notify me of a new conflicting Flow or when the guard is reached",
+    "Notifications activées": "Notifications on",
+    "Notifications désactivées": "Notifications off",
+    "Toutes (prévisions comprises)": "All (forecasts included)",
+    "Vigilance jaune et +": "Yellow warning and above",
+    "Vigilance orange et +": "Orange warning and above",
+    "Vigilance rouge": "Red warning",
+    "prévision": "forecast",
+    "vigilance jaune": "yellow warning",
+    "vigilance orange": "orange warning",
+    "vigilance rouge": "red warning",
+    "Sans effet": "No effect",
+    "Seulement en canicule": "Only during a heatwave",
+    "Jamais en canicule": "Never during a heatwave",
+    "au moins un": "at least one",
+    "tous": "all",
+    "▶ Allumer": "▶ Switch on",
+    "Vent": "Wind",
+    "Pluie": "Rain",
+    "Orages": "Thunderstorms",
+    "Neige-verglas": "Snow-ice",
+    "Gel": "Frost",
+    "Canicule": "Heatwave",
+    "Grand froid": "Extreme cold",
+    "Crues": "Floods",
+    "Vagues-submersion": "Waves-flooding",
+    "alerte météo": "weather alert",
+    "habitants": "occupants",
+    "changé hors programme": "changed outside schedule",
+    "remise en état": "restore",
+    "garde-fou": "guard",
+    "Flow en conflit": "conflicting Flow",
+    "saison (SeasonPlan)": "season (SeasonPlan)",
+    "minuterie": "timer",
+    "fin de minuterie": "end of timer",
+    "arrêt à {time}": "off at {time}",
+    "Minuteries": "Timers",
+    "Durée": "Duration",
+    "Mode minuterie": "Timer mode",
+    "Supprimer la minuterie": "Delete the timer",
+    "Aucune minuterie pour l'instant.": "No timer yet.",
+    "Ajouter une minuterie à un appareil": "Add a timer to a device",
+    "Rechercher : nom ou pièce": "Search: name or room",
+    "Tapez le nom de l'appareil ou de sa pièce ({n} appareils possibles).": "Type the name of the device or its room ({n} possible devices).",
+    "Minuterie ajoutée ✔": "Timer added ✔",
+    "Minuterie supprimée": "Timer deleted",
+    "Supprimer cette minuterie ? L'appareil ne sera plus éteint automatiquement.": "Delete this timer? The device will no longer be switched off automatically.",
+    "Quand le mode minuterie est actif, l'appareil s'éteint tout seul après la durée choisie, chaque fois qu'il est allumé (interrupteur, appli Homey, widget, Flow ou programme). La minuterie passe avant les programmes : elle éteint l'appareil même si un programme le veut allumé. Le widget « Minuterie » permet de la régler depuis un tableau de bord.": "When timer mode is on, the device switches itself off after the chosen time, every time it is switched on (wall switch, Homey app, widget, Flow or schedule). The timer comes before schedules: it switches the device off even if a schedule wants it on. The « Timer » widget sets it from a dashboard.",
   };
   let LANG = 'fr', LOCALE = 'fr-FR';
   const tr = (s, v = {}) => (LANG === 'en' && EN[s] !== undefined ? EN[s] : s).replace(/\{(\w+)\}/g, (m, k) => (v[k] !== undefined ? v[k] : m));
@@ -345,6 +496,10 @@
   const devById = id => devices.find(d => d.id === id);
   const plan = () => plans.find(p => p.id === active);
   const stOf = p => status && status.plans.find(s => s.id === p.id);
+  // 2.1 : délai de reprise après un changement manuel
+  const DELAY_PRESETS = [15, 30, 60, 120, 240];
+  const delayText = m => `${m} min`;
+  const holdTime = h => h.time + (status && h.day !== status.now.day ? ` (${DAY_SHORT[h.day]})` : '');
 
   function askConfirm(msg, onYes) { // Homey's own dialog (window.confirm is not always available)
     if (H && typeof H.confirm === 'function') H.confirm(msg, 'warning', (err, yes) => { if (!err && yes) onYes(); });
@@ -364,6 +519,30 @@
   const newPeriod = (blind, start, end) => ({ id: uid('r'), days: [0, 1, 2, 3, 4, 5, 6], start, end, level: null,
     startAction: { type: 'up', value: null }, endAction: { type: blind ? 'down' : 'none', value: null } });
   const defaultAway = blind => ({ enabled: false, action: blind ? 'none' : 'off' });
+  // 2.0 : UserPlan / SeasonPlan / changements hors programme
+  const defaultOcc = blind => ({ enabled: false, users: [], state: 'telework', match: 'any', action: blind ? 'none' : 'off' });
+  const defaultWeather = blind => ({ enabled: false, phenomena: ['wind'], level: 'any', lead: 30, action: blind ? 'up' : 'off' });
+  function ensureExt(p) {
+    const b = p.kind === 'blind';
+    if (!p.away) p.away = defaultAway(b);
+    if (!p.occupants) p.occupants = defaultOcc(b);
+    if (!p.weather) p.weather = defaultWeather(b);
+    if (!p.heat) p.heat = 'any';
+    if (p.seasonSource === undefined) p.seasonSource = null;
+    if (!p.external) p.external = 'respect';
+    if (!p.externalDelay) p.externalDelay = 60;
+    return p;
+  }
+  const OCC_STATES = [['telework', '💻', 'en télétravail'], ['present', '🏠', 'présent'], ['away', '🚶', 'absent'],
+    ['asleep', '😴', 'endormi'], ['awake', '☀️', 'réveillé'], ['holiday', '🏖️', 'en congés']];
+  const PHENOMENA = [['wind', '💨', 'Vent'], ['rain', '🌧', 'Pluie'], ['storm', '⛈', 'Orages'], ['snow', '❄️', 'Neige-verglas'],
+    ['frost', '🧊', 'Gel'], ['heat', '🔥', 'Canicule'], ['cold', '🥶', 'Grand froid'], ['flood', '🌊', 'Crues'], ['waves', '🌊', 'Vagues-submersion']];
+  const LEVELS = [['any', 'Toutes (prévisions comprises)'], ['yellow', 'Vigilance jaune et +'], ['orange', 'Vigilance orange et +'], ['red', 'Vigilance rouge']];
+  const LEVEL_NAMES = { info: 'prévision', yellow: 'vigilance jaune', orange: 'vigilance orange', red: 'vigilance rouge' };
+  const LEVEL_DOT = { info: '🔵', yellow: '🟡', orange: '🟠', red: '🔴' };
+  const phenName = k => { const x = PHENOMENA.find(f => f[0] === k); return x ? `${x[1]} ${tr(x[2])}` : k; };
+  const ctxUsers = () => (status && status.context && status.context.userplan && status.context.userplan.users) || null;
+  const ctxSeason = () => (status && status.context && status.context.seasonplan) || {};
 
   function actionLabel(a) {
     if (!a) return '—';
@@ -490,16 +669,63 @@
     }
     return out;
   }
+  function planDays(p) { // jours de validité ; saisons SeasonPlan : réunion des dates des saisons choisies
+    if (p.seasonSource && p.seasonSource.seasons) {
+      const out = new Set();
+      p.seasonSource.seasons.forEach(k => seasonDays(SEASONS[k]).forEach(v => out.add(v)));
+      return out;
+    }
+    return seasonDays(seasonOf(p));
+  }
   function conflicts(p) {
     if (!p.enabled) return [];
-    const mine = seasonDays(seasonOf(p));
+    const mine = planDays(p);
     return plans.filter(o => o !== p && o.enabled && o.devices.some(id => p.devices.includes(id))
-      && [...seasonDays(seasonOf(o))].some(v => mine.has(v)));
+      && heatClash(p.heat, o.heat) && !occPriority(p, o) && !occPriority(o, p)
+      && [...planDays(o)].some(v => mine.has(v)));
+  }
+  /**
+   * Programme « habitants » (télétravail, présent…) qui ne commande rien quand sa condition n'est pas remplie :
+   * il a la priorité sur un programme sans condition, pas de contradiction.
+   */
+  function occPriority(cond, plain) {
+    const c = cond.occupants, q = plain.occupants;
+    return !!(c && c.enabled && (c.action || 'none') === 'none' && !(q && q.enabled));
+  }
+  function occLabel(o) { // « télétravail », « présent »… pour le message
+    const st = o.occupants && o.occupants.state;
+    const f = OCC_STATES.find(x => x[0] === st);
+    return f ? `${f[1]} ${tr(f[2])}` : tr('condition habitants');
+  }
+  /** « Seulement en canicule » a la priorité sur un programme « toujours » : pas de contradiction. */
+  function heatClash(a, b) {
+    if ((a === 'only' && b === 'any') || (a === 'any' && b === 'only')) return false;
+    return a === 'any' || b === 'any' || a === b;
+  }
+  /** Programmes canicule prioritaires sur ce programme (appareils en commun, mêmes jours). */
+  function heatPriority(p) {
+    if (p.heat !== 'any' || !p.enabled) return [];
+    const mine = planDays(p);
+    return plans.filter(o => o !== p && o.enabled && o.heat === 'only' && o.devices.some(id => p.devices.includes(id))
+      && [...planDays(o)].some(v => mine.has(v)));
+  }
+  function flowConflictHtml(p) { // Flows actifs qui commandent aussi un appareil du programme
+    const st = stOf(p);
+    const list = st && st.conflicts ? st.conflicts : [];
+    return list.length ? `<div class="warn">🔀 ${tr(list.length > 1 ? 'Les Flows {list} commandent aussi cet appareil : ils peuvent défaire ce que fait le programme.'
+      : 'Le Flow {list} commande aussi cet appareil : il peut défaire ce que fait le programme.', { list: list.map(n => `« ${esc(n)} »`).join(', ') })}</div>` : '';
   }
   function conflictHtml(p) {
     const c = conflicts(p);
-    return c.length ? `<div class="warn">⚠️ ${tr(c.length > 1 ? '{list} commandent aussi cet appareil sur la même période : les programmes risquent de se contredire. Réglez des périodes de validité différentes ou désactivez-en un.'
-      : '{list} commande aussi cet appareil sur la même période : les programmes risquent de se contredire. Réglez des périodes de validité différentes ou désactivez-en un.', { list: c.map(o => `« ${esc(o.name)} »`).join(', ') })}</div>` : '';
+    const hp = heatPriority(p);
+    const mine = planDays(p);
+    // un programme canicule passe avant les programmes « habitants » : pas de ligne pour lui
+    const op = p.enabled && p.heat !== 'only' ? plans.filter(o => o !== p && o.enabled && o.devices.some(id => p.devices.includes(id))
+      && occPriority(o, p) && [...planDays(o)].some(v => mine.has(v))) : [];
+    const info = (hp.length ? `<div class="muted" style="margin:6px 0">🔥 ${tr('En canicule, {list} a la priorité sur ce programme pour les appareils en commun.', { list: hp.map(o => `« ${esc(o.name)} »`).join(', ') })}</div>` : '')
+      + op.map(o => `<div class="muted" style="margin:6px 0">👤 ${tr('Quand sa condition habitants ({cond}) est remplie, « {name} » a la priorité sur ce programme pour les appareils en commun.', { cond: occLabel(o), name: esc(o.name) })}</div>`).join('');
+    return info + (c.length ? `<div class="warn">⚠️ ${tr(c.length > 1 ? '{list} commandent aussi cet appareil sur la même période : les programmes risquent de se contredire. Réglez des périodes de validité différentes ou désactivez-en un.'
+      : '{list} commande aussi cet appareil sur la même période : les programmes risquent de se contredire. Réglez des périodes de validité différentes ou désactivez-en un.', { list: c.map(o => `« ${esc(o.name)} »`).join(', ') })}</div>` : '');
   }
   function mdSelect(key, val) {
     const { m, d } = md(val);
@@ -513,21 +739,40 @@
     const st = stOf(p);
     if (!p.enabled) return tr('Désactivé');
     if (!st || dirty) return tr('Enregistrez pour mettre à jour');
+    if (st.inSeason === false && st.outReason === 'heat') return tr(p.heat === 'only' ? '🔥 Hors canicule · programme en attente' : '🔥 Canicule · programme suspendu');
+    if (st.inSeason === false && p.seasonSource) return tr('Hors saison · s\'applique {when}', { when: p.seasonSource.seasons.map(k => tr(SEASON_INFO[k].en)).join(', ') });
     if (st.inSeason === false) return tr('Hors période · s\'applique {when}', { when: seasonOf(p).preset ? `${tr(SEASON_INFO[seasonOf(p).preset].en)} (${seasonText(seasonOf(p))})` : seasonText(seasonOf(p)) });
+    if (st.suspended === 'weather' && st.alert) return tr('⛈ Alerte {what} · {label}', { what: `${phenName(st.alert.phenomenon).replace(/^\S+ /, '')} (${tr(LEVEL_NAMES[st.alert.level] || st.alert.level)})`, label: st.suspendedLabel });
+    if (st.suspended === 'occupants') return tr('👥 Habitants : condition non remplie · {label}', { label: st.suspendedLabel });
     if (st.awayNow) return tr('🚶 Personne à la maison · programme suspendu');
     if (status.paused) return tr('🏖️ Vacances · programme en pause');
+    if (st.heatOverride && st.heatOverride.length) return tr('🔥 Canicule · « {name} » a la priorité', { name: st.heatOverride.join(', ') });
+    const wx = (st.overriddenBy || []).filter(o => o.why === 'weather');
+    if (wx.length) return tr('⛈️ Alerte météo · « {name} » a la priorité', { name: wx.map(o => o.name).join(', ') });
+    const occ = (st.overriddenBy || []).filter(o => o.why === 'occupants');
+    if (occ.length) return tr('👤 « {name} » a la priorité en ce moment', { name: occ.map(o => o.name).join(', ') });
+    if (st.holds && st.holds.length) {
+      const h = st.holds.slice().sort((a, b) => a.until.localeCompare(b.until))[0];
+      return p.devices.length > 1
+        ? tr('✋ {device} pris en main · reprise à {time}', { device: h.device, time: holdTime(h) })
+        : tr('✋ Pris en main · reprise à {time}', { time: holdTime(h) });
+    }
     const parts = [st.label];
     if (st.next) parts.push(tr('jusqu\'à {time}', { time: st.next.time + (st.next.day !== status.now.day ? ` (${DAY_SHORT[st.next.day]})` : '') }) + ` → ${st.next.label}`);
-    if (p.season) parts.push(seasonName(seasonOf(p)));
+    if (p.seasonSource) parts.push(p.seasonSource.seasons.map(seasonLabel).join(', '));
+    else if (p.season) parts.push(seasonName(seasonOf(p)));
+    if (p.heat === 'only') parts.push(tr('canicule'));
     return parts.join(' · ');
   }
   function planBigValue(p) {
     const st = stOf(p);
     if (!p.enabled || !st || st.inSeason === false) return '—';
+    if (st.suspended === 'weather') return '⛈';
+    if (st.suspended === 'occupants') return '👥';
     if (st.awayNow) return '🚶';
     return st.label.replace(/^(Ouverture|Open) /, '').replace(/ \((fermé|closed)\)$/, '');
   }
-  const isLive = p => { const st = stOf(p); return !!(p.enabled && st && st.inSeason !== false && !st.awayNow && st.on && !status.paused); };
+  const isLive = p => { const st = stOf(p); return !!(p.enabled && st && st.inSeason !== false && !st.awayNow && !st.suspended && st.on && !status.paused); };
 
   // ------------------------------------------------------------------ filter / sort (shared by overview and programmes tabs)
   const SORTS = [['order', 'Ordre de création'], ['name', 'Nom (A → Z)'], ['device', 'Appareil'], ['state', 'Actifs d\'abord']]; // labels translated with tr()
@@ -569,7 +814,7 @@
     let best = null;
     for (const p of plans) {
       const st = stOf(p);
-      if (!p.enabled || !st || st.inSeason === false || st.awayNow || !st.next) continue;
+      if (!p.enabled || !st || st.inSeason === false || st.awayNow || st.suspended || !st.next) continue;
       const wm = st.next.day * 1440 + toMin(st.next.time);
       const delta = (wm - nowWm + WEEK) % WEEK || WEEK;
       if (!best || delta < best.delta) best = { delta, n: st.next };
@@ -596,6 +841,7 @@
           ${status ? `<span class="pill">🕒 ${DAY_SHORT[status.now.day]} ${status.now.time}</span>` : ''}</div>
         <div class="bigbtn" id="applyAll">↻ ${tr('Appliquer maintenant')}</div>
       </div>
+      ${companionsHint()}
       <div class="section">${tr('Programmes')}${devFilter ? ` · ${visiblePlans().length} / ${plans.length}` : ''}</div>
       ${plans.length ? filterBar() : ''}
       ${visiblePlans().length ? visiblePlans().map(p => {
@@ -615,6 +861,7 @@
     document.querySelectorAll('[data-mode]').forEach(ch => ch.onclick = () => setMode(ch.dataset.mode));
     $('applyAll').onclick = applyAll;
     bindFilterBar();
+    bindCompanions();
     $('ovAdd').onclick = () => { view = 'programmes'; active = '__add'; render(); };
     document.querySelectorAll('[data-open]').forEach(c => c.onclick = e => {
       if (e.target.closest('[data-toggle]')) return;
@@ -738,7 +985,7 @@
       if (plans.some(p => p.name.trim().toLowerCase() === name.toLowerCase())) return toast(tr('Le nom « {name} » est déjà utilisé.', { name }));
       const blind = !!(d.caps && d.caps.blind);
       const p = { id: uid('p'), name, kind: blind ? 'blind' : 'switch', enabled: false, applyOnStart: true, notify: false, devices: [d.id],
-        season: null, away: defaultAway(blind), periods: [newPeriod(blind, blind ? '08:00' : '06:00', blind ? '20:00' : '08:00')] };
+        season: null, away: defaultAway(blind), occupants: defaultOcc(blind), weather: defaultWeather(blind), heat: 'any', seasonSource: null, external: 'respect', externalDelay: 60, periods: [newPeriod(blind, blind ? '08:00' : '06:00', blind ? '20:00' : '08:00')] };
       plans.push(p); active = p.id; if (devFilter && devFilter !== d.id) devFilter = ''; setDirty(true); render();
     };
     $('newCreate').onclick = create;
@@ -775,9 +1022,99 @@
       ${r.level ? stepper(r.level, 'level') : ''}</div>`;
   }
 
+  // ------------------------------------------------------------------ 2.0 : UserPlan / SeasonPlan
+  const seasonPlanSentence = p => {
+    const cur = ctxSeason();
+    const now = cur.season ? tr('Saison actuelle selon SeasonPlan : {s}{h}.', { s: seasonLabel(cur.season), h: cur.heatwave ? ` · 🔥 ${tr('canicule')}` : '' })
+      : tr('SeasonPlan introuvable : les dates des saisons (Réglages › Saisons) sont utilisées à la place.');
+    return `${tr('Ce programme suit la saison réelle donnée par SeasonPlan ({list}).', { list: p.seasonSource.seasons.map(seasonLabel).join(', ') })} ${now}`;
+  };
+  function heatRow(p) {
+    const cur = ctxSeason();
+    // 2.1 : un interrupteur « programme canicule » remplace les 3 boutons (« jamais en canicule » faisait doublon
+    // depuis que le programme canicule a la priorité sur les appareils en commun)
+    const others = p.heat === 'only' ? [] : plans.filter(o => o !== p && o.enabled && o.heat === 'only' && o.devices.some(id => p.devices.includes(id)));
+    return `<div class="row" style="margin-top:12px;flex-wrap:nowrap"><span class="grow">🔥 ${tr('Programme canicule (actif seulement pendant une canicule SeasonPlan)')}</span>
+        <div class="sw ${p.heat === 'only' ? 'on' : ''}" data-act="heatOnly"></div></div>
+      <div class="muted" style="margin-top:4px">${p.heat === 'only'
+        ? tr('Pendant une canicule, ce programme a la priorité sur les autres programmes des mêmes appareils. Hors canicule, il est en attente.')
+        : p.heat === 'never'
+          ? tr('Ancien réglage « Jamais en canicule » : ce programme est suspendu pendant une canicule. Activez puis désactivez l\'interrupteur pour revenir au fonctionnement normal.')
+          : others.length
+            ? tr('Pendant une canicule, {list} prend le relais sur les appareils en commun.', { list: others.map(o => `« ${esc(o.name)} »`).join(', ') })
+            : tr('Programme normal, actif avec ou sans canicule.')}</div>
+      ${p.heat !== 'any' && cur.heatwave == null ? `<div class="warn">${tr('SeasonPlan n\'est pas installé (ou n\'a pas d\'appareil Saison) : la canicule est considérée comme absente.')}</div>` : ''}`;
+  }
+  function occupantsCard(p) {
+    const o = p.occupants, users = ctxUsers();
+    const actions = (isBlind(p) ? [['none', 'Ne rien faire'], ['up', '⬆ Haut'], ['down', '⬇ Bas']] : [['none', 'Ne rien faire'], ['off', '⭘ Éteindre']]);
+    const st = stOf(p);
+    const sel = o.users.length ? o.users : [];
+    let body = '';
+    if (o.enabled) {
+      const who = users ? `<span class="chip sm ${sel.length ? '' : 'on'}" data-ou="">👨‍👩‍👧 ${tr('Tout le monde')}</span>
+        ${users.map(u => `<span class="chip sm ${sel.includes(u.id) ? 'on' : ''}" data-ou="${esc(u.id)}">${esc(u.name)}</span>`).join('')}` : '';
+      const many = !users || sel.length !== 1;
+      body = `<div class="row" style="margin-top:10px"><span class="muted">${tr('Quand')}</span>${who || `<span class="muted">${tr('un habitant')}</span>`}</div>
+        ${many ? `<div class="row" style="margin-top:8px">${[['any', 'au moins un'], ['all', 'tous']].map(([k, l]) =>
+          `<span class="chip sm ${o.match === k ? 'on' : ''}" data-om="${k}">${tr(l)}</span>`).join('')}</div>` : ''}
+        <div class="row" style="margin-top:8px"><span class="muted">${tr('est')}</span>${OCC_STATES.map(([k, ic, l]) =>
+          `<span class="chip sm ${o.state === k ? 'on' : ''}" data-os="${k}">${ic} ${tr(l)}</span>`).join('')}</div>
+        <div class="row" style="margin-top:8px"><span class="muted">${tr('Sinon :')}</span>${actions.map(([k, l]) =>
+          `<span class="chip sm ${o.action === k ? 'on' : ''}" data-oa="${k}">${tr(l)}</span>`).join('')}</div>
+        <div class="muted" style="margin-top:8px">${esc(occSentence(p))}${st && !dirty && st.occupants != null ? ` ${st.occupants ? tr('Maintenant : condition remplie ✔') : tr('Maintenant : condition non remplie')}` : ''}</div>
+        ${users ? '' : `<div class="warn">${tr('UserPlan n\'est pas installé ou n\'a aucun habitant : la condition est ignorée et le programme tourne normalement.')}</div>`}`;
+    }
+    return `<div class="card">
+        <div class="row" style="flex-wrap:nowrap">
+          <div class="grow"><b>👥 ${tr('Habitants (UserPlan)')}</b>
+            <div class="muted">${tr('Ne faire tourner ce programme que selon l\'état des habitants : télétravail, présence, sommeil, congés.')}</div></div>
+          <div class="sw ${o.enabled ? 'on' : ''}" data-act="occToggle"></div>
+        </div>${body}</div>`;
+  }
+  function occSentence(p) {
+    const o = p.occupants, users = ctxUsers() || [];
+    const names = o.users.map(id => (users.find(u => u.id === id) || {}).name).filter(Boolean);
+    const state = tr((OCC_STATES.find(x => x[0] === o.state) || [])[2] || o.state);
+    const who = !names.length ? tr(o.match === 'all' ? 'tous les habitants sont' : 'au moins un habitant est')
+      : names.length === 1 ? tr('{name} est', { name: names[0] })
+      : tr(o.match === 'all' ? '{names} sont tous' : 'au moins un de {names} est', { names: names.join(', ') });
+    return tr('Le programme tourne quand {who} {state}.', { who, state });
+  }
+  function weatherCard(p) {
+    const w = p.weather, sp = ctxSeason();
+    const actions = isBlind(p) ? [['up', '⬆ Haut'], ['down', '⬇ Bas'], ['none', 'Ne rien faire']] : [['off', '⭘ Éteindre'], ['on', '▶ Allumer'], ['none', 'Ne rien faire']];
+    const alerts = (sp.alerts || []).filter(a => w.phenomena.includes(a.phenomenon));
+    let body = '';
+    if (w.enabled) {
+      body = `<div class="row" style="margin-top:10px"><span class="muted">${tr('Phénomènes :')}</span>${PHENOMENA.map(([k]) =>
+          `<span class="chip sm ${w.phenomena.includes(k) ? 'on' : ''}" data-wp="${k}">${phenName(k)}</span>`).join('')}</div>
+        <div class="row" style="margin-top:8px"><span class="muted">${tr('Niveau :')}</span>${LEVELS.map(([k, l]) =>
+          `<span class="chip sm ${w.level === k ? 'on' : ''}" data-wl="${k}">${tr(l)}</span>`).join('')}</div>
+        <div class="row" style="margin-top:8px"><span class="muted">${tr('Agir :')}</span>${[0, 15, 30, 60, 120].map(m =>
+          `<span class="chip sm ${w.lead === m ? 'on' : ''}" data-wd="${m}">${m ? tr('{n} min avant', { n: m }) : tr('au début')}</span>`).join('')}</div>
+        <div class="row" style="margin-top:8px"><span class="muted">${tr('Pendant l\'alerte :')}</span>${actions.map(([k, l]) =>
+          `<span class="chip sm ${w.action === k ? 'on' : ''}" data-wa="${k}">${tr(l)}</span>`).join('')}</div>
+        <div class="muted" style="margin-top:8px">${tr('À la fin de l\'alerte, le programme reprend (l\'état prévu à ce moment est réappliqué).')}</div>
+        ${sp.alerts == null ? `<div class="warn">${sp.alertsError === 'not_installed' || !sp.alertsError
+          ? tr('SeasonPlan n\'est pas installé : aucune alerte météo ne sera reçue.') : tr('Alertes SeasonPlan illisibles : {msg}', { msg: esc(sp.alertsError) })}</div>`
+          : `<div class="label" style="margin-top:10px">${tr('Alertes en cours ou annoncées')}</div>${alerts.length ? alerts.map(a =>
+            `<div class="row" style="padding:3px 0"><span>${LEVEL_DOT[a.level] || '⚪'}</span><span class="grow">${phenName(a.phenomenon)} · ${tr(LEVEL_NAMES[a.level] || a.level)}</span>
+              <span class="muted">${esc(a.beginText || new Date(a.begin).toLocaleString(LOCALE))} → ${esc(a.endText || new Date(a.end).toLocaleString(LOCALE))}</span></div>`).join('')
+            : `<div class="muted">${tr('Aucune pour ces phénomènes.')}</div>`}`}`;
+    }
+    return `<div class="card">
+        <div class="row" style="flex-wrap:nowrap">
+          <div class="grow"><b>⛈ ${tr('Alertes météo (SeasonPlan)')}</b>
+            <div class="muted">${tr(isBlind(p) ? 'Protéger le store pendant une alerte (vent, orage…) : par exemple le remonter avant un coup de vent.'
+              : 'Pendant une alerte (orage, vent…), éteindre ou allumer l\'appareil à la place du programme.')}</div></div>
+          <div class="sw ${w.enabled ? 'on' : ''}" data-act="weatherToggle"></div>
+        </div>${body}</div>`;
+  }
+
   function renderPlan(p) {
     if (!p) return renderAdd();
-    if (!p.away) p.away = defaultAway(isBlind(p));
+    ensureExt(p);
     const devs = p.devices.map(devById), dev = devs[0];
     const st = stOf(p);
     const awayChoices = (isBlind(p) ? [['none', 'Ne rien faire'], ['up', '⬆ Haut'], ['down', '⬇ Bas']] : [['none', 'Ne rien faire'], ['off', '⭘ Éteindre']]).map(([k, l]) => [k, tr(l)]);
@@ -795,7 +1132,7 @@
         <div class="row" style="margin-top:12px;flex-wrap:nowrap">
           <div class="sw ${p.enabled ? 'on' : ''}" data-act="enabled" title="${tr('Activer / désactiver ce programme')}"></div>
           <b style="flex:none;color:${p.enabled ? 'var(--ok)' : 'var(--muted)'}">${p.enabled ? 'ON' : 'OFF'}</b>
-          <span class="muted grow" id="stLine">${esc(st && !dirty && p.enabled && st.inSeason !== false && !st.awayNow
+          <span class="muted grow" id="stLine">${esc(st && !dirty && p.enabled && st.inSeason !== false && !st.awayNow && !st.suspended && !(st.holds && st.holds.length)
             ? tr('Maintenant : {label}', { label: st.label }) + (st.next ? ' · ' + tr('prochain changement {day} {time} → {label}', { day: DAY_NAMES[st.next.day], time: st.next.time, label: st.next.label }) : '') : planNowText(p))}</span>
         </div>
         <div class="row" style="margin-top:12px">
@@ -805,6 +1142,7 @@
         </div>
         <div class="row" style="margin-top:10px"><span class="btn" data-act="reapply">↺ ${tr('Revenir au programme')}</span></div>
         <div id="conflict">${conflictHtml(p)}</div>
+        ${flowConflictHtml(p)}
       </div>
 
       <div class="card">
@@ -817,15 +1155,23 @@
           ${awayChoices.map(([k, l]) => `<span class="chip sm ${p.away.action === k ? 'on' : ''}" data-away="${k}">${l}</span>`).join('')}</div>` : ''}
       </div>
 
+      ${occupantsCard(p)}
+
       <div class="card" id="seasonCard">
         <div class="pname" style="font-size:15px">📅 ${tr('Période de validité')}</div>
         <div class="row" style="margin-top:10px">
-          <span class="chip sm ${se ? '' : 'on'}" data-sp="all">🗓 ${tr('Toute l\'année')}</span>
-          ${SEASON_KEYS.map(k => `<span class="chip sm ${se && se.preset === k ? 'on' : ''}" data-sp="${k}">${SEASON_INFO[k].icon} ${seasonLabel(k)}</span>`).join('')}
-          <span class="chip sm ${se && !se.preset ? 'on' : ''}" data-sp="custom">${tr('Dates…')}</span></div>
-        ${se && !se.preset ? `<div class="row" style="margin-top:10px"><span>${tr('Du')}</span>${mdSelect('from', se.from)}<span>${tr('au')}</span>${mdSelect('to', se.to)}</div>` : ''}
-        <div class="muted" style="margin-top:8px" id="seasonTxt">${esc(seasonSentence(se))}</div>
+          <span class="chip sm ${se || p.seasonSource ? '' : 'on'}" data-sp="all">🗓 ${tr('Toute l\'année')}</span>
+          ${SEASON_KEYS.map(k => `<span class="chip sm ${!p.seasonSource && se && se.preset === k ? 'on' : ''}" data-sp="${k}">${SEASON_INFO[k].icon} ${seasonLabel(k)}</span>`).join('')}
+          <span class="chip sm ${!p.seasonSource && se && !se.preset ? 'on' : ''}" data-sp="custom">${tr('Dates…')}</span>
+          <span class="chip sm ${p.seasonSource ? 'on' : ''}" data-sp="seasonplan" title="${tr('Saison réelle donnée par l\'application SeasonPlan (dates météo + températures)')}">🌦 SeasonPlan</span></div>
+        ${p.seasonSource ? `<div class="row" style="margin-top:10px"><span class="muted">${tr('Saisons :')}</span>
+          ${SEASON_KEYS.map(k => `<span class="chip sm ${p.seasonSource.seasons.includes(k) ? 'on' : ''}" data-sps="${k}">${SEASON_INFO[k].icon} ${seasonLabel(k)}</span>`).join('')}</div>` : ''}
+        ${!p.seasonSource && se && !se.preset ? `<div class="row" style="margin-top:10px"><span>${tr('Du')}</span>${mdSelect('from', se.from)}<span>${tr('au')}</span>${mdSelect('to', se.to)}</div>` : ''}
+        <div class="muted" style="margin-top:8px" id="seasonTxt">${esc(p.seasonSource ? seasonPlanSentence(p) : seasonSentence(se))}</div>
+        ${heatRow(p)}
       </div>
+
+      ${weatherCard(p)}
 
       <div class="card" id="tl">${weekTimeline(p)}</div>
 
@@ -852,10 +1198,24 @@
         </div>`).join('')}
       <div class="bigbtn" data-act="addPeriod" style="margin:0 0 12px">＋ ${tr('Ajouter une plage horaire')}</div>
 
-      <details class="card"><summary>⚙️ ${tr('Options')}</summary>
+      <details class="card" data-key="options" ${openDetails.options ? 'open' : ''}><summary>⚙️ ${tr('Options')}</summary>
         <div class="row" style="margin-top:12px;flex-wrap:nowrap"><span class="grow">${tr('Rattraper l\'état prévu au redémarrage de Homey')}</span><div class="sw ${p.applyOnStart ? 'on' : ''}" data-act="applyOnStart"></div></div>
         <div class="row" style="margin-top:12px;flex-wrap:nowrap"><span class="grow">${tr('Notification Timeline à chaque commutation')}</span><div class="sw ${p.notify ? 'on' : ''}" data-act="notify"></div></div>
         ${isBlind(p) ? `<div class="row" style="margin-top:12px;flex-wrap:nowrap"><span class="grow">${tr('Inverser le sens de l\'ouverture (si votre store se ferme quand vous demandez 100 %)')}</span><div class="sw ${p.invert ? 'on' : ''}" data-act="invert"></div></div>` : ''}
+        <div class="label" style="margin-top:14px">${tr('Appareil changé hors programme (interrupteur, Flow, autre app)')}</div>
+          <div class="row">${[['respect', 'Respecter jusqu\'au prochain changement'], ['delay', 'Reprendre la main après un délai'], ['reapply', 'Remettre l\'état prévu (après 30 s)']].map(([k, l]) =>
+            `<span class="chip sm ${p.external === k ? 'on' : ''}" data-ext="${k}">${tr(l)}</span>`).join('')}</div>
+          ${p.external === 'delay' ? `<div class="row" style="margin-top:10px">
+            <span class="muted">${tr('Délai avant reprise :')}</span>
+            ${DELAY_PRESETS.map(m => `<span class="chip sm ${p.externalDelay === m ? 'on' : ''}" data-delay="${m}">${delayText(m)}</span>`).join('')}
+            <input type="number" min="1" max="1440" step="1" data-act="extDelay" value="${p.externalDelay}" style="width:80px"> <span class="muted">${tr('min')}</span>
+          </div>` : ''}
+          <div class="muted" style="margin-top:6px">${p.external === 'delay'
+            ? tr('Pendant {delay}, le programme ne commande plus l\'appareil (ses changements prévus sont reportés). Ensuite il reprend la main et envoie la commande prévue à ce moment-là. Un nouveau réglage manuel relance le délai ; « Revenir au programme » l\'annule.', { delay: delayText(p.externalDelay) })
+            : tr(p.external === 'reapply'
+            ? 'Garde-fou : au plus 4 remises en état par heure et par appareil, ensuite l\'appareil est laissé tel quel (notification). Chaque changement est noté dans le journal.'
+            : 'Le changement est noté dans le journal ; le programme reprend la main à son prochain changement d\'état.')}</div>
+          ${isBlind(p) ? `<div class="muted" style="margin-top:6px">${tr('Volets et stores : la position, la montée/descente et l\'ouverture/fermeture sont surveillées (pas l\'inclinaison des lames). Pendant les 2 minutes qui suivent une commande du programme, le volet est en course : ses mouvements ne sont pas comptés comme manuels.')}</div>` : ''}
       </details>`;
     bindPlan(p);
     setDirty(dirty);
@@ -885,6 +1245,39 @@
       const inp = $('content').querySelector('[data-act="name"]'); if (inp) { inp.focus(); inp.select(); }
     });
     onAct('awayToggle', () => { p.away.enabled = !p.away.enabled; setDirty(true); renderPlan(p); });
+    const re = () => { setDirty(true); renderPlan(p); };
+    onAct('occToggle', () => { p.occupants.enabled = !p.occupants.enabled; re(); });
+    C.querySelectorAll('[data-ou]').forEach(ch => ch.onclick = () => {
+      const id = ch.dataset.ou, o = p.occupants;
+      o.users = !id ? [] : o.users.includes(id) ? o.users.filter(x => x !== id) : [...o.users, id];
+      re();
+    });
+    C.querySelectorAll('[data-om]').forEach(ch => ch.onclick = () => { p.occupants.match = ch.dataset.om; re(); });
+    C.querySelectorAll('[data-os]').forEach(ch => ch.onclick = () => { p.occupants.state = ch.dataset.os; re(); });
+    C.querySelectorAll('[data-oa]').forEach(ch => ch.onclick = () => { p.occupants.action = ch.dataset.oa; re(); });
+    onAct('weatherToggle', () => { p.weather.enabled = !p.weather.enabled; re(); });
+    C.querySelectorAll('[data-wp]').forEach(ch => ch.onclick = () => {
+      const k = ch.dataset.wp, w = p.weather;
+      const next = w.phenomena.includes(k) ? w.phenomena.filter(x => x !== k) : [...w.phenomena, k];
+      if (!next.length) return toast(tr('Gardez au moins un phénomène.'));
+      w.phenomena = next; re();
+    });
+    C.querySelectorAll('[data-wl]').forEach(ch => ch.onclick = () => { p.weather.level = ch.dataset.wl; re(); });
+    C.querySelectorAll('[data-wd]').forEach(ch => ch.onclick = () => { p.weather.lead = Number(ch.dataset.wd); re(); });
+    C.querySelectorAll('[data-wa]').forEach(ch => ch.onclick = () => { p.weather.action = ch.dataset.wa; re(); });
+    onAct('heatOnly', () => { p.heat = p.heat === 'only' ? 'any' : 'only'; re(); renderTabs(); });
+    C.querySelectorAll('[data-ext]').forEach(ch => ch.onclick = () => { p.external = ch.dataset.ext; if (!p.externalDelay) p.externalDelay = 60; re(); });
+    C.querySelectorAll('[data-delay]').forEach(ch => ch.onclick = () => { p.externalDelay = Number(ch.dataset.delay); re(); });
+    C.querySelectorAll('[data-act="extDelay"]').forEach(inp => inp.onchange = () => {
+      const n = Math.round(Number(inp.value));
+      p.externalDelay = Number.isFinite(n) ? Math.min(1440, Math.max(1, n)) : 60; re();
+    });
+    C.querySelectorAll('[data-sps]').forEach(ch => ch.onclick = () => {
+      const k = ch.dataset.sps, ss = p.seasonSource.seasons;
+      const next = ss.includes(k) ? ss.filter(x => x !== k) : SEASON_KEYS.filter(x => x === k || ss.includes(x));
+      if (!next.length) return toast(tr('Gardez au moins une saison.'));
+      p.seasonSource = { source: 'seasonplan', seasons: next }; re(); renderTabs();
+    });
     C.querySelectorAll('[data-away]').forEach(ch => ch.onclick = () => { p.away.action = ch.dataset.away; setDirty(true); renderPlan(p); });
     onAct('test-on', () => test(p, isBlind(p) ? { blind: 'up', value: null } : { on: true, level: null }));
     onAct('test-off', () => test(p, isBlind(p) ? { blind: 'down', value: null } : { on: false, level: null }));
@@ -905,6 +1298,11 @@
 
     C.querySelectorAll('[data-sp]').forEach(ch => ch.onclick = () => {
       const k = ch.dataset.sp, cur = seasonOf(p);
+      if (k === 'seasonplan') {
+        if (!p.seasonSource) p.seasonSource = { source: 'seasonplan', seasons: cur && cur.preset ? [cur.preset] : ['ete'] };
+        setDirty(true); renderPlan(p); renderTabs(); return;
+      }
+      p.seasonSource = null;
       if (k === 'all') p.season = null;
       else if (k === 'custom') p.season = cur ? { from: cur.from, to: cur.to } : { from: '06-01', to: '09-30' };
       else p.season = { preset: k, ...SEASONS[k] };
@@ -977,6 +1375,8 @@
         <div class="muted" style="margin-top:8px">${tr('Chaque programme a son propre réglage « Personne à la maison » dans l\'onglet Programmes.')}</div>
       </div>
 
+      ${companionsCard()}
+
       <div class="card" id="seasonsCard">
         <div class="pname" style="font-size:15px">🗓 ${tr('Saisons')}</div>
         <div class="muted" style="margin-top:6px">${tr('Dates utilisées par les boutons Printemps, Été, Automne et Hiver de la période de validité. Modifier une saison met à jour tous les programmes qui l\'utilisent (les programmes réglés sur « Dates… » ne changent pas).')}</div>
@@ -997,12 +1397,10 @@
           <span class="btn hot" id="pauseSave">${tr('Appliquer')}</span></div>
       </div>
 
-      <details class="card" open><summary>📋 ${tr('Journal des commandes')}</summary>
-        <div style="margin-top:8px">${h.length ? `<table>${h.map(x => `<tr>
-          <td>${new Date(x.t).toLocaleString(LOCALE, { weekday: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
-          <td>${esc(x.device)}</td><td><span class="pill ${x.on ? 'on' : ''}">${esc(x.label || (x.on ? 'ON' : 'OFF'))}</span></td>
-          <td class="muted">${esc(reasonText(x.reason))}</td><td>${x.ok ? '✅' : `<span class="err">❌ ${esc(x.error)}</span>`}</td></tr>`).join('')}</table>`
-          : `<div class="muted">${tr('Aucune commande pour l\'instant.')}</div>`}</div>
+      <details class="card" data-key="journal" ${openDetails.journal !== false ? 'open' : ''}><summary>📋 ${tr('Journal')}</summary>
+        <div class="row" style="margin-top:8px">${[['all', 'Tout'], ['cmd', 'Commandes'], ['ext', 'Hors programme'], ['err', 'Erreurs']].map(([k, l]) =>
+          `<span class="chip sm ${journalFilter === k ? 'on' : ''}" data-jf="${k}">${tr(l)}</span>`).join('')}</div>
+        <div style="margin-top:8px">${journalRows(h)}</div>
       </details>
 
       <div class="card">
@@ -1011,6 +1409,14 @@
           ${status && status.lastTick ? tr('Dernière vérification : {time}', { time: new Date(status.lastTick).toLocaleTimeString(LOCALE) }) : ''}</div>
       </div>`;
     bindSeasons();
+    document.querySelectorAll('[data-jf]').forEach(ch => ch.onclick = () => { journalFilter = ch.dataset.jf; renderSettings(); });
+    bindCompanions();
+    if ($('notifyExtSw')) $('notifyExtSw').onclick = async () => {
+      const on = !$('notifyExtSw').classList.contains('on');
+      $('notifyExtSw').classList.toggle('on', on);
+      await call(H.set, 'notify_external', on);
+      toast(tr(on ? 'Notifications activées' : 'Notifications désactivées'));
+    };
     $('pausedSw').onclick = () => { $('pausedSw').classList.toggle('on'); pauseEditing = true; };
     $('pauseUntil').oninput = () => { pauseEditing = true; };
     $('pauseSave').onclick = async () => {
@@ -1022,8 +1428,179 @@
   }
 
   const REASONS = { start: 'démarrage', 'démarrage': 'démarrage', schedule: 'programme', programme: 'programme', away: 'absence',
-    absence: 'absence', manual: 'manuel', manuel: 'manuel', test: 'test' };
+    absence: 'absence', manual: 'manuel', manuel: 'manuel', test: 'test', weather: 'alerte météo', occupants: 'habitants',
+    external: 'changé hors programme', reapply: 'remise en état', guard: 'garde-fou', conflict: 'Flow en conflit', season: 'saison (SeasonPlan)',
+    held: 'reporté (pris en main)', resume: 'reprise après délai', timer_start: 'minuterie', timer_end: 'fin de minuterie' };
+  let journalFilter = 'all';
+  const hhmm = iso => new Date(iso).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+  const KIND_OF = x => (x.kind === 'external' || x.kind === 'guard' || x.kind === 'conflict' || x.kind === 'hold' ? 'ext' : x.kind === 'context' ? 'ctx' : 'cmd');
+  function journalRows(h) {
+    const list = h.filter(x => journalFilter === 'all' || (journalFilter === 'err' ? !x.ok : KIND_OF(x) === journalFilter));
+    if (!list.length) return `<div class="muted">${tr(h.length ? 'Rien pour ce filtre.' : 'Aucune commande pour l\'instant.')}</div>`;
+    return `<table>${list.map(x => {
+      const k = KIND_OF(x);
+      const icon = k === 'ext' ? (x.kind === 'conflict' ? '🔀' : x.kind === 'guard' ? '🛑' : x.kind === 'hold' ? '⏳' : '✋') : k === 'ctx' ? '🌦' : x.kind === 'timer' ? '⏲' : '';
+      const extra = [x.detail, x.plan && x.plan !== '—' ? x.plan : null,
+        x.kind === 'external' ? (x.until ? tr('reprise à {time}', { time: hhmm(x.until) }) : tr(x.kept ? 'laissé tel quel' : 'sera remis en état')) : null,
+        x.kind === 'hold' && x.until ? tr('commande reportée à {time}', { time: hhmm(x.until) }) : null,
+        x.kind === 'timer' && x.until ? tr('arrêt à {time}', { time: hhmm(x.until) }) : null,
+        x.flows && x.flows.length ? tr('Flows : {list}', { list: x.flows.join(', ') }) : null].filter(Boolean).join(' · ');
+      return `<tr>
+        <td>${new Date(x.t).toLocaleString(LOCALE, { weekday: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
+        <td>${icon} ${esc(x.device)}${extra ? `<div class="muted" style="font-size:12px">${esc(extra)}</div>` : ''}</td>
+        <td><span class="pill ${x.on ? 'on' : ''}">${esc(x.label || (x.on ? 'ON' : 'OFF'))}</span></td>
+        <td class="muted">${esc(reasonText(x.reason))}</td><td>${x.ok ? '✅' : `<span class="err">❌ ${esc(x.error || '')}</span>`}</td></tr>`;
+    }).join('')}</table>`;
+  }
+  // 2.0.1 : invitation à installer les applications compagnons (UserPlan, SeasonPlan)
+  const COMPANION_APPS = [
+    { id: 'fr.cpistre.userplan', icon: '👥', name: 'UserPlan', missing: () => !ctxUsers(),
+      text: 'télétravail, présence, sommeil, congés de chaque habitant : allumer la prise du bureau seulement en télétravail…' },
+    { id: 'fr.cpistre.seasonplan', icon: '🌦', name: 'SeasonPlan', missing: () => !ctxSeason().season,
+      text: 'saison réelle, canicule et alertes météo : remonter les stores avant un coup de vent…' },
+  ];
+  function companionRows() {
+    return COMPANION_APPS.filter(a => a.missing()).map(a => `<div class="row" style="flex-wrap:nowrap;padding:8px 0;border-top:1px solid var(--line)">
+      <div class="grow"><b>${a.icon} ${a.name}</b><div class="muted">${tr(a.text)}</div></div>
+      <span class="btn hot" data-install="${a.id}">${tr('Installer')}</span></div>`).join('');
+  }
+  function companionsHint() {
+    if (!status || !status.context) return '';
+    let hidden = false;
+    try { hidden = localStorage.getItem('gs.companionsHint') === 'hidden'; } catch (e) { /* ignore */ }
+    const rows = companionRows();
+    if (hidden || !rows) return '';
+    return `<div class="card" id="companionsHint">
+      <b>💡 ${tr('Allez plus loin avec deux applications gratuites')}</b>
+      <div class="muted" style="margin:4px 0 6px">${tr('Global Scheduler fonctionne seul. Ces deux applications, facultatives, lui ajoutent des options :')}</div>
+      ${rows}
+      <div class="muted" style="margin-top:8px;cursor:pointer;font-weight:600" id="companionsHide">${tr('Ne plus afficher')}</div></div>`;
+  }
+  function bindCompanions() {
+    document.querySelectorAll('[data-install]').forEach(b => b.onclick = () => {
+      const url = `https://homey.app/a/${b.dataset.install}`;
+      try { if (H && typeof H.openURL === 'function') return H.openURL(url); } catch (e) { /* repli */ }
+      window.open(url, '_blank');
+    });
+    if ($('companionsHide')) $('companionsHide').onclick = () => {
+      try { localStorage.setItem('gs.companionsHint', 'hidden'); } catch (e) { /* ignore */ }
+      $('companionsHint').remove();
+    };
+  }
+
+  function companionsCard() {
+    const users = ctxUsers(), sp = ctxSeason(), fl = (status && status.flows) || {};
+    const STATE_ICONS = u => [u.telework ? '💻' : '', u.present ? '🏠' : '🚶', u.asleep ? '😴' : '', u.holiday ? '🏖️' : ''].filter(Boolean).join(' ');
+    const conf = fl.conflicts || [];
+    return `<div class="card">
+      <div class="pname" style="font-size:15px">🔗 ${tr('Applications compagnons')}</div>
+      <div class="label" style="margin-top:10px">👥 UserPlan</div>
+      ${users ? users.map(u => `<div class="row" style="padding:3px 0"><span class="grow">${esc(u.name)}</span><span>${STATE_ICONS(u)}</span>
+        <span class="muted">${[u.telework ? tr('télétravail') : '', tr(u.present ? 'présent' : 'absent'), u.asleep ? tr('endormi') : '', u.holiday ? tr('en congés') : ''].filter(Boolean).join(', ')}</span></div>`).join('')
+        : `<div class="muted">${tr('Non installé ou aucun habitant : l\'option « Habitants » des programmes est ignorée.')}</div>`}
+      <div class="label" style="margin-top:12px">🌦 SeasonPlan</div>
+      ${sp.season ? `<div class="row"><span>${SEASON_INFO[sp.season].icon} ${seasonLabel(sp.season)}</span>${sp.heatwave ? `<span class="pill pause">🔥 ${tr('canicule')}</span>` : ''}
+        <span class="muted">${esc(sp.device || '')}</span></div>`
+        : `<div class="muted">${tr('Non installé ou sans appareil Saison : les saisons suivent les dates ci-dessous.')}</div>`}
+      ${sp.alerts ? `<div class="muted" style="margin-top:6px">${sp.alerts.length ? sp.alerts.map(a => `${LEVEL_DOT[a.level] || '⚪'} ${phenName(a.phenomenon)} ${esc(a.beginText || '')} → ${esc(a.endText || '')}`).join('<br>') : tr('Aucune alerte météo en cours ou annoncée.')}</div>` : ''}
+      <div class="label" style="margin-top:12px">🔀 ${tr('Flows qui pilotent les mêmes appareils')}</div>
+      ${conf.length ? conf.map(f => `<div style="padding:3px 0"><b>${esc(f.name)}</b> <span class="muted">→ ${esc(f.devices.map(d => `${d.name} (${d.plans.join(', ')})`).join(', '))}</span></div>`).join('')
+        : `<div class="muted">${fl.scannedAt ? tr('Aucun : aucun Flow actif ne commande un appareil programmé.') : tr('Analyse des Flows en cours…')}</div>`}
+      ${companionRows() ? `<div style="margin-top:8px">${companionRows()}</div>` : ''}
+      <div class="row" style="margin-top:12px;flex-wrap:nowrap"><span class="grow">${tr('Me prévenir (notification) d\'un nouveau Flow en conflit ou quand le garde-fou est atteint')}</span>
+        <div class="sw ${status && status.notifyExternal === false ? '' : 'on'}" id="notifyExtSw"></div></div>
+    </div>`;
+  }
   const reasonText = r => (REASONS[r] ? tr(REASONS[r]) : r);
+
+  // ------------------------------------------------------------------ 2.2 : minuteries
+  const TIMER_DURATIONS = Array.from({ length: 36 }, (_, i) => (i + 1) * 5); // 5 à 180 min
+  function timersCard() {
+    const list = (status && status.timers) || [];
+    const used = new Set(list.map(x => x.deviceId));
+    const free = devices.filter(d => d.caps && d.caps.onoff && !d.caps.blind && !used.has(d.id));
+    const row = x => {
+      const d = devById(x.deviceId);
+      const st = x.onoff ? (x.timerEnd ? `<span class="pill on">⏲ ${tr('arrêt à {time}', { time: x.endTime })}</span>` : '<span class="pill on">ON</span>') : '<span class="pill">OFF</span>';
+      return `<div style="padding:10px 0;border-top:1px solid var(--line)" data-timer="${esc(x.deviceId)}">
+        <div class="row" style="flex-wrap:nowrap"><div class="grow"><b>🔌 ${esc(d ? d.name : x.name)}</b>${d && d.zone ? ` <span class="muted">· ${esc(d.zone)}</span>` : ''}</div>${st}</div>
+        <div class="row" style="margin-top:8px;flex-wrap:nowrap">
+          <span>${tr('Durée')}</span><select data-tdur>${TIMER_DURATIONS.map(m => `<option value="${m}" ${m === x.duration ? 'selected' : ''}>${m} min</option>`).join('')}</select>
+          <span class="grow"></span><span class="ibtn" data-tdel title="${tr('Supprimer la minuterie')}">🗑</span>
+        </div>
+        <div class="row" style="margin-top:8px;flex-wrap:nowrap">
+          <span class="grow">${tr('Mode minuterie')}</span><div class="sw ${x.timerMode ? 'on' : ''}" data-tmode></div>
+        </div></div>`;
+    };
+    return `<div class="card" id="timersCard">
+      <div class="pname" style="font-size:15px">⏲ ${tr('Minuteries')}</div>
+      <div class="muted" style="margin-top:6px">${tr('Quand le mode minuterie est actif, l\'appareil s\'éteint tout seul après la durée choisie, chaque fois qu\'il est allumé (interrupteur, appli Homey, widget, Flow ou programme). La minuterie passe avant les programmes : elle éteint l\'appareil même si un programme le veut allumé. Le widget « Minuterie » permet de la régler depuis un tableau de bord.')}</div>
+      ${list.length ? list.map(row).join('') : `<div class="muted" style="margin-top:10px">${tr('Aucune minuterie pour l\'instant.')}</div>`}
+      <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:6px">
+        <div class="label" style="margin-top:8px">＋ ${tr('Ajouter une minuterie à un appareil')}</div>
+        <div class="search" style="position:static"><span>🔍</span><input type="text" id="timerSearch" enterkeyhint="search" placeholder="${tr('Rechercher : nom ou pièce')}" value="${esc(timerFilter)}" autocomplete="off">
+          <span class="clear" id="timerClear" title="${tr('Effacer')}">✕</span></div>
+        <div id="timerItems"></div>
+      </div>
+    </div>`;
+  }
+  let timerFilter = '';
+  function timerCandidates() {
+    const used = new Set(((status && status.timers) || []).map(x => x.deviceId));
+    const words = norm(timerFilter).split(/\s+/).filter(Boolean);
+    return devices.filter(d => d.caps && d.caps.onoff && !d.caps.blind && !used.has(d.id)
+      && words.every(w => norm(`${d.name} ${d.zone}`).includes(w)));
+  }
+  function renderTimerItems() {
+    const list = timerCandidates();
+    $('timerClear').style.visibility = timerFilter ? 'visible' : 'hidden';
+    if (!timerFilter) {
+      $('timerItems').innerHTML = `<div class="muted">${tr('Tapez le nom de l\'appareil ou de sa pièce ({n} appareils possibles).', { n: list.length })}</div>`;
+      return;
+    }
+    const zones = {};
+    const noZone = tr('Sans pièce');
+    list.forEach(d => (zones[d.zone || noZone] = zones[d.zone || noZone] || []).push(d));
+    $('timerItems').innerHTML = Object.keys(zones).map(z => `<div class="label" style="margin-top:10px">${esc(z)}</div>`
+      + zones[z].map(d => `<div class="dev" data-tadd="${d.id}">${devIcon(d)} ${esc(d.name)}</div>`).join('')).join('')
+      || `<div class="muted" style="margin-top:6px">${tr('Aucun appareil ne correspond à « {q} ».', { q: esc(timerFilter) })}</div>`;
+    $('timerItems').querySelectorAll('[data-tadd]').forEach(el => el.onclick = async () => {
+      timerFilter = '';
+      if (document.activeElement) document.activeElement.blur();
+      try { await call(H.api, 'POST', '/timers', { deviceId: el.dataset.tadd }); toast(tr('Minuterie ajoutée ✔')); } catch (e) { toast(tr('Erreur : {msg}', { msg: e.message || e })); }
+      refreshStatus();
+    });
+  }
+  // 2.2 : onglet Minuteries
+  function renderTimers() {
+    $('view').innerHTML = timersCard();
+    bindTimers();
+  }
+  function bindTimers() {
+    const C = $('timersCard');
+    if (!C) return;
+    const setT = async body => {
+      try { await call(H.api, 'POST', '/timers', body); } catch (e) { toast(tr('Erreur : {msg}', { msg: e.message || e })); }
+      refreshStatus();
+    };
+    const inp = $('timerSearch');
+    inp.oninput = () => { timerFilter = inp.value; renderTimerItems(); };
+    inp.onkeydown = e => {
+      if (e.key === 'Enter') { const first = $('timerItems').querySelector('[data-tadd]'); if (first) first.click(); }
+      if (e.key === 'Escape') { timerFilter = ''; inp.value = ''; renderTimerItems(); }
+    };
+    $('timerClear').onclick = () => { timerFilter = ''; inp.value = ''; renderTimerItems(); inp.focus(); };
+    renderTimerItems();
+    C.querySelectorAll('[data-timer]').forEach(el => {
+      const id = el.dataset.timer;
+      el.querySelector('[data-tdur]').onchange = e => { e.target.blur(); setT({ deviceId: id, duration: Number(e.target.value) }); };
+      el.querySelector('[data-tmode]').onclick = e => { const on = !e.target.classList.contains('on'); e.target.classList.toggle('on', on); setT({ deviceId: id, timerMode: on }); };
+      el.querySelector('[data-tdel]').onclick = () => askConfirm(tr('Supprimer cette minuterie ? L\'appareil ne sera plus éteint automatiquement.'), async () => {
+        try { await call(H.api, 'DELETE', `/timers/${encodeURIComponent(id)}`, null); toast(tr('Minuterie supprimée')); } catch (e) { toast(tr('Erreur : {msg}', { msg: e.message || e })); }
+        refreshStatus();
+      });
+    });
+  }
 
   function readSeasonsForm() {
     const C = $('seasonsCard'), g = k => C.querySelector(`[data-season="${k}"]`).value.padStart(2, '0');
@@ -1081,8 +1658,26 @@
       }
       if (!active || (active !== '__add' && !plan())) { const vis = visiblePlans(); active = vis[0] ? vis[0].id : plans[0] ? plans[0].id : '__add'; }
       renderProgrammes();
-    } else renderSettings();
+    } else if (view === 'timers') renderTimers();
+    else renderSettings();
     setDirty(dirty);
+  }
+
+  // 2.1 : panneaux repliables gardés ouverts/fermés d'un affichage à l'autre
+  const openDetails = {};
+  document.addEventListener('toggle', e => {
+    const d = e.target;
+    if (d && d.dataset && d.dataset.key) openDetails[d.dataset.key] = d.open;
+  }, true);
+  /** Rafraîchissement automatique : même position de défilement, mêmes onglets visibles. */
+  function renderKeepingView() {
+    const y = window.scrollY;
+    const tabs = $('tabs');
+    const tx = tabs ? tabs.scrollLeft : 0;
+    render();
+    const t2 = $('tabs');
+    if (t2) { t2.style.scrollBehavior = 'auto'; t2.scrollLeft = tx; t2.style.scrollBehavior = ''; updateArrows(); }
+    window.scrollTo(0, y);
   }
 
   async function refreshStatus() {
@@ -1091,8 +1686,9 @@
     if (view === 'programmes' && dirty) { renderTabs(); return; }
     if (view === 'programmes' && document.activeElement && document.activeElement.tagName === 'INPUT') return;
     // Same in Réglages: never overwrite season dates or holiday settings that are not saved yet
+    if (view === 'timers' && (timerFilter || (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)))) return;
     if (view === 'settings' && (seasonsDraft || pauseEditing || (document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName)))) return;
-    render();
+    renderKeepingView();
   }
 
   async function test(p, action) {
@@ -1127,7 +1723,7 @@
     try { setLang(typeof H.__ === 'function' ? H.__('settings.lang') : 'fr'); } catch (e) { setLang('en'); }
     try {
       const stored = (await call(H.get, 'plans')) || [];
-      plans = stored.filter(p => Array.isArray(p.periods)).map(p => ({ ...p, kind: p.kind === 'blind' ? 'blind' : 'switch',
+      plans = stored.filter(p => Array.isArray(p.periods)).map(p => ensureExt({ ...p, kind: p.kind === 'blind' ? 'blind' : 'switch',
         away: p.away || defaultAway(p.kind === 'blind'),
         periods: p.periods.map(r => ({ level: null, startAction: { type: 'up', value: null }, endAction: { type: 'none', value: null }, ...r })) }));
       devices = await call(H.api, 'GET', '/devices', null);
