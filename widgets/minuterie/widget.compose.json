@@ -1,0 +1,29 @@
+{
+  "name": {
+    "en": "Timer",
+    "fr": "Minuterie"
+  },
+  "height": 232,
+  "transparent": false,
+  "deprecated": false,
+  "settings": [
+    {
+      "id": "device",
+      "type": "autocomplete",
+      "title": {
+        "en": "Device (socket, heater…)",
+        "fr": "Appareil (prise, radiateur…)"
+      }
+    }
+  ],
+  "api": {
+    "getState": {
+      "method": "GET",
+      "path": "/state"
+    },
+    "setState": {
+      "method": "PUT",
+      "path": "/state"
+    }
+  }
+}
